@@ -1,5 +1,9 @@
 export * from "./adapters/index.js";
 export {
+  type AuditCommandOptions,
+  runAuditCommand,
+} from "./cli/commands/audit.js";
+export {
   type HookAction,
   type HookCommandOptions,
   type HookInstallResult,

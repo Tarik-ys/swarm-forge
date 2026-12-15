@@ -7,7 +7,9 @@ import {
   type SkillDocument,
   parseSkillFile,
   parseSwarmConfig,
+  scanContentSecurity,
   serializeSwarmConfig,
+  summarizeSecurityFindings,
 } from "../../core/index.js";
 import {
   fetchRemoteSkillByName,
@@ -15,7 +17,8 @@ import {
   loadLocalRegistryIndex,
   loadLocalSkill,
 } from "../utils/registry.js";
-import { formatTable, logError, logInfo, logSuccess } from "../utils/ui.js";
+import { formatTable, logError, logInfo, logSuccess, logWarn } from "../utils/ui.js";
+import { formatSecurityFinding } from "./audit.js";
 import { executeSync, printSyncSummary } from "./sync.js";
 
 export interface AddCommandOptions {
@@ -24,6 +27,7 @@ export interface AddCommandOptions {
   list?: boolean;
   force?: boolean;
   sync?: boolean;
+  allowUnsafe?: boolean;
 }
 
 function isEnoent(err: unknown): boolean {
@@ -142,6 +146,34 @@ export async function runAddCommand(
       throw new Error(`Invalid resolved skill destination path for '${resolvedName}'.`);
     }
 
+    const securityFindings = scanContentSecurity(rawSkill, sourceLabel);
+    const securityReport = summarizeSecurityFindings([sourceLabel], securityFindings, {
+      failOn: "high",
+    });
+
+    if (!securityReport.safe) {
+      if (!options.allowUnsafe) {
+        logError(
+          `Security check blocked installing skill '${resolvedName}' from ${sourceLabel} (${securityReport.summary.critical} critical, ${securityReport.summary.high} high, ${securityReport.summary.total} total finding(s)).`,
+        );
+        for (const finding of securityReport.findings) {
+          console.error(formatSecurityFinding(finding));
+        }
+        logError(
+          "Installation aborted; no files were written and swarm.config.yaml was not modified. Pass --allow-unsafe ONLY after explicitly auditing these findings.",
+        );
+        process.exitCode = 1;
+        return;
+      }
+
+      logWarn(
+        `Bypassing security gate for '${resolvedName}' via --allow-unsafe (${securityReport.summary.critical} critical, ${securityReport.summary.high} high, ${securityReport.summary.total} total finding(s)).`,
+      );
+      for (const finding of securityReport.findings) {
+        console.warn(formatSecurityFinding(finding));
+      }
+    }
+
     if (existsSync(destPath) && !options.force) {
       logError(
         `Skill file '${path.relative(rootDir, destPath)}' already exists. Pass --force to overwrite.`,
@@ -187,6 +219,11 @@ export function registerAddCommand(program: Command): void {
     .option("-l, --list", "List available skills in the built-in registry", false)
     .option("--force", "Overwrite an existing skill file", false)
     .option("--no-sync", "Skip automatic IDE sync after installing the skill")
+    .option(
+      "--allow-unsafe",
+      "Allow installing a skill even if high or critical security findings are detected (use only if explicitly audited)",
+      false,
+    )
     .action(async (skillName: string | undefined, options: AddCommandOptions) => {
       await runAddCommand(skillName, options);
     });

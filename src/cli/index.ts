@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import { registerAddCommand } from "./commands/add.js";
+import { registerAuditCommand } from "./commands/audit.js";
 import { registerDiffCommand } from "./commands/diff.js";
 import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerHookCommand } from "./commands/hook.js";
@@ -37,9 +38,9 @@ function readPackageVersion(): string {
       current = parent;
     }
   } catch {
-    return "0.2.0";
+    return "0.3.0";
   }
-  return "0.2.0";
+  return "0.3.0";
 }
 
 export function createProgram(): Command {
@@ -57,6 +58,7 @@ export function createProgram(): Command {
   registerImportCommand(program);
   registerStatsCommand(program);
   registerDiffCommand(program);
+  registerAuditCommand(program);
   registerAddCommand(program);
   registerRemoveCommand(program);
   registerSearchCommand(program);

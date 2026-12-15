@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- **Core Security Audit Scanner (`src/core/security.ts`):**
+  - Added `scanContentSecurity`, `summarizeSecurityFindings`, `auditWorkspaceSecurity`, and `redactSecret` with full TypeScript types (`SecuritySeverity`, `SecurityCategory`, `SecurityFinding`, `SecurityScanReport`, `SecurityScanOptions`).
+  - Detects threats across 5 categories: `unicode-stealth` (BiDi overrides, zero-width smuggling, Unicode Tag block), `prompt-injection` (instruction overrides, jailbreak/DAN mode, hidden malicious HTML comments, covert user-hiding directives), `command-exfiltration` (pipe-to-shell downloads, credential/env exfiltration, reverse shells/destructive commands), `obfuscated-payload` (Base64 shell execution and suspicious decoded blobs while ignoring `data:image/...` URIs), and `secret-leak` (AWS, GitHub, OpenAI/Anthropic/Stripe/Slack tokens, PEM private keys, and assigned secret literals).
+  - Enforces automatic credential redaction (`***REDACTED***`) in all finding excerpts so raw secrets are never exposed in terminal or JSON reports.
+- **New `swarm-forge audit` CLI Command (12 Commands Total):**
+  - Scan canonical workspace files (`-d/--dir`), standalone local Markdown/YAML/rule files (`-f/--file`), or compiled IDE target outputs (`--include-generated`).
+  - Supports configurable failure thresholds (`--fail-on <critical|high|medium|low>`, defaulting to `high`) and structured `--json` output (`SecurityScanReport`).
+- **Remote & Local Skill Security Gate (`swarm-forge add --allow-unsafe`):**
+  - Automatically scans fetched and local skill Markdown before writing `<skillsDir>/<name>.md` or modifying `swarm.config.yaml`, blocking unsafe skills (`exit 1`) unless explicitly bypassed with `--allow-unsafe`.
+- **Workspace Doctor Security Integration (`swarm-forge doctor --security`):**
+  - Runs `auditWorkspaceSecurity` alongside conflict, permission, token-budget, and sync-drift checks, failing with `exit 1` and including `security` in `--json` reports when unsafe findings exist.
+- **Registry & Test Security Gates:**
+  - Updated `scripts/validate-registry.ts` and `tests/registry.test.ts` to run `scanContentSecurity` across all 10 built-in skills and all 4 stack presets (`rulesBody`) with zero findings.
+  - Added comprehensive unit, integration, and CLI tests in `tests/security.test.ts` and `tests/cli.test.ts`.
+
+### Changed
+
+- Bumped package version to `0.3.0` and added `security` and `prompt-injection` package keywords.
+- Updated `SECURITY.md`, `CHANGELOG.md`, and `README.md` with v0.3.0 security policy, 12-command reference, and Security Audit Scanner architecture diagram.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -50,5 +74,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 6 built-in community skills: `security-auditor`, `test-architect`, `api-designer`, `perf-optimizer`, `pr-reviewer`, and `docs-maintainer`.
 - Automated CI workflows, registry validation script, Vitest test suite, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and MIT `LICENSE`.
 
+[0.3.0]: https://github.com/Tarik-ys/swarm-forge/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tarik-ys/swarm-forge/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Tarik-ys/swarm-forge/releases/tag/v0.1.0

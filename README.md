@@ -6,11 +6,11 @@
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)](https://www.typescriptlang.org/)
 
-**Single source of truth for AI agent rules, reusable skills, token budgets, conflict detection, and multi-agent swarm execution plans across 8 AI coding IDEs.**
+**Single source of truth for AI agent rules, reusable skills, security auditing, token budgets, conflict detection, and multi-agent swarm execution plans across 8 AI coding IDEs.**
 
-Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, **Windsurf**, **GitHub Copilot**, **Claude Code**, **AGENTS.md**, **Gemini CLI**, and **Cline / Roo Code**—each expecting its own rule files and metadata conventions. Maintaining `.antigravity/rules.md`, `.cursor/rules/*.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `.clinerules` by hand causes rule drift, context bloat, contradictory instructions, and over-privileged agent roles.
+Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, **Windsurf**, **GitHub Copilot**, **Claude Code**, **AGENTS.md**, **Gemini CLI**, and **Cline / Roo Code**—each expecting its own rule files and metadata conventions. Maintaining `.antigravity/rules.md`, `.cursor/rules/*.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `.clinerules` by hand causes rule drift, context bloat, contradictory instructions, hidden prompt injections, and over-privileged agent roles.
 
-**`swarm-forge`** lets you author or reverse-import your project rules, skills, token budgets, and agent roles once in `swarm.config.yaml`, `rules.md`, and `skills/`, audit them for conflicts and permission hygiene, preview unified diffs, sync deterministically across all 8 IDE targets, and plan wave-structured multi-agent executions.
+**`swarm-forge`** lets you author or reverse-import your project rules, skills, token budgets, and agent roles once in `swarm.config.yaml`, `rules.md`, and `skills/`, audit them for security threats, conflicts, and permission hygiene, preview unified diffs, sync deterministically across all 8 IDE targets, and plan wave-structured multi-agent executions.
 
 ![swarm-forge terminal demo](./assets/demo.svg)
 
@@ -19,11 +19,12 @@ Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, 
 ## Key Features
 
 - **Write Once, Sync Across 8 IDEs**: Compile `rules.md` + `skills/` into deterministic native files for Google Antigravity, Cursor, Windsurf, GitHub Copilot, Claude Code, `AGENTS.md`, Gemini CLI, and Cline / Roo Code—with live `--watch` mode (`startSyncWatch`).
+- **Security Audit Scanner & Skill Gate (`audit`, `add` & `doctor --security`)**: Scan `swarm.config.yaml`, `rules.md`, `skills/*.md`, standalone files (`--file`), and compiled IDE outputs (`--include-generated`) for Unicode stealth smuggling, prompt injections, command/credential exfiltration, obfuscated Base64 payloads, and secret leaks (always redacted with `***REDACTED***`), and automatically gate `swarm-forge add` unless `--allow-unsafe` is passed.
 - **Reverse-Import Existing Rules (`import`)**: Discover existing hand-written IDE rules across your repository, strip frontmatter/generated headers, deduplicate identical directives, auto-detect language/framework from manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`), and flag contradictions immediately.
 - **Token Budget Analyzer (`stats` & `doctor`)**: Estimate BPE-calibrated tokens per source file and compiled IDE target, render color-coded usage bars, and enforce `TokenBudgetConfigSchema` limits (`TOKEN_BUDGET_WARNING`, `TOKEN_BUDGET_EXCEEDED`).
 - **Unified Line Diffs (`diff`)**: Inspect exact `@@` hunks and insertion/deletion counts before writing changes, or gate CI scripts with `swarm-forge diff --exit-code`.
-- **Rule Conflict & Least-Privilege Doctor (`doctor`)**: Catch contradictory directives (tabs vs. spaces, quotes, semicolons, ESM vs. CommonJS, `any` policy, force-push rules, package managers), missing skill files, duplicate agent IDs, skill permission mismatches, over-privileged reviewer/auditor agents, and sync drift.
-- **10 Conflict-Free Skills & 4 Stack Presets**: Bootstrap immediately with curated stack presets (`nextjs-fullstack`, `node-ts-cli`, `python-fastapi`, `go-microservice`) or search and install 10 battle-tested skills locally or from remote URLs.
+- **Rule Conflict & Least-Privilege Doctor (`doctor`)**: Catch contradictory directives (tabs vs. spaces, quotes, semicolons, ESM vs. CommonJS, `any` policy, force-push rules, package managers), missing skill files, duplicate agent IDs, skill permission mismatches, over-privileged reviewer/auditor agents, sync drift, and security threats (`--security`).
+- **10 Conflict-Free Skills & 4 Stack Presets**: Bootstrap immediately with curated stack presets (`nextjs-fullstack`, `node-ts-cli`, `python-fastapi`, `go-microservice`) or search and install 10 security-audited skills locally or from remote URLs.
 - **Git Pre-Commit Hook Guard (`hook`)**: Install and manage marker-delimited `.git/hooks/pre-commit` hooks (`0o755`) that preserve existing custom hook scripts and run `swarm-forge doctor`.
 - **Wave-Based Swarm Planner (`swarm-plan`)**: Convert any task description into a structured multi-agent execution plan with Architect, Coder, Reviewer, and Tester waves, file ownership boundaries, verification gates, and a Mermaid DAG.
 
@@ -47,6 +48,7 @@ flowchart LR
   subgraph Core["Core Engine"]
     IMPORTER["Reverse Importer & Deduplicator"]
     PARSER["Zod Schema & Markdown Parser"]
+    SECURITY["Security Audit Scanner"]
     VALIDATOR["Conflict Validator & Drift Detector"]
     TOKENS["Token Budget Analyzer"]
     DIFF["Unified LCS Diff Engine"]
@@ -63,9 +65,13 @@ flowchart LR
   IMPORTER --> RULES
   PRESETS --> CFG
   PRESETS --> RULES
+  CFG --> SECURITY
+  RULES --> SECURITY
+  SKILLS --> SECURITY
   CFG --> PARSER
   RULES --> PARSER
   SKILLS --> PARSER
+  SECURITY --> VALIDATOR
   PARSER --> VALIDATOR
   PARSER --> TOKENS
   PARSER --> DIFF
@@ -95,19 +101,20 @@ Already have `.cursor/rules/*.mdc`, `CLAUDE.md`, `.windsurfrules`, or `AGENTS.md
 npx swarm-forge import --sync
 ```
 
-Inspect token budgets, preview diffs, check workspace health, install a Git pre-commit guard, and generate a swarm execution plan:
+Inspect token budgets, preview diffs, scan for prompt-injection or secret-leak risks, check workspace health, install a Git pre-commit guard, and generate a swarm execution plan:
 
 ```bash
 npx swarm-forge stats
 npx swarm-forge diff --stat
-npx swarm-forge doctor
+npx swarm-forge audit --include-generated
+npx swarm-forge doctor --security
 npx swarm-forge hook install
 npx swarm-forge swarm-plan "Build OAuth2 RBAC middleware with rate limiting" --format markdown
 ```
 
 ---
 
-## CLI Command Reference (11 Commands)
+## CLI Command Reference (12 Commands)
 
 ### 1. `swarm-forge init`
 
@@ -207,7 +214,7 @@ swarm-forge diff [options]
 
 ### 6. `swarm-forge add [skill-name]`
 
-List available registry skills or install a local/remote skill into `<skillsDir>/<name>.md`, register it in `swarm.config.yaml`, and sync IDE outputs.
+List available registry skills or install a local/remote skill into `<skillsDir>/<name>.md`, run the built-in security gate (`scanContentSecurity`), register it in `swarm.config.yaml`, and sync IDE outputs.
 
 ```bash
 swarm-forge add [skill-name] [options]
@@ -219,6 +226,7 @@ swarm-forge add [skill-name] [options]
 | `-u, --url <raw-url>` | Fetch and validate a remote Markdown skill definition |
 | `-l, --list` | Display all available skills in the built-in registry |
 | `--force` | Overwrite an existing local skill file |
+| `--allow-unsafe` | Install a skill even if security findings exceed the `high` threshold (prints a warning) |
 | `--no-sync` | Skip automatic IDE target synchronization after installing the skill |
 
 ---
@@ -257,7 +265,7 @@ swarm-forge search [query] [options]
 
 ### 9. `swarm-forge doctor`
 
-Validate schema integrity, detect conflicting rules across `rules.md` and active skills, audit agent least-privilege permissions, inspect token budget thresholds, and check IDE sync drift.
+Validate schema integrity, detect conflicting rules across `rules.md` and active skills, audit agent least-privilege permissions, inspect token budget thresholds, check IDE sync drift, and optionally run the Security Audit Scanner.
 
 ```bash
 swarm-forge doctor [options]
@@ -266,12 +274,31 @@ swarm-forge doctor [options]
 | Flag | Description |
 | :--- | :--- |
 | `-d, --dir <path>` | Workspace root directory |
-| `--json` | Emit structured JSON diagnostics, drift items, and `tokens` (`WorkspaceTokenReport`) |
+| `--json` | Emit structured JSON diagnostics, drift items, `tokens`, and optional `security` report |
 | `--strict` | Fail (`exit 1`) on warnings in addition to errors and sync drift |
+| `--security` | Run `auditWorkspaceSecurity` and fail (`exit 1`) on unsafe security findings |
 
 ---
 
-### 10. `swarm-forge hook <action>`
+### 10. `swarm-forge audit`
+
+Scan canonical workspace files (`swarm.config.yaml`, `rules.md`, active `skills/*.md`), standalone Markdown/YAML files (`--file`), or compiled IDE outputs (`--include-generated`) for Unicode stealth smuggling, prompt injections, command/credential exfiltration, obfuscated Base64 payloads, and leaked secrets (always redacted with `***REDACTED***`).
+
+```bash
+swarm-forge audit [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `-d, --dir <path>` | Workspace root directory (defaults to current working directory) |
+| `-f, --file <paths...>` | Scan specific local Markdown/YAML/rule files directly without requiring `swarm.config.yaml` |
+| `--include-generated` | Also scan compiled IDE target files in workspace mode |
+| `--fail-on <severity>` | Minimum severity threshold to fail (`critical`, `high`, `medium`, `low`; defaults to `high`) |
+| `--json` | Output structured `SecurityScanReport` JSON |
+
+---
+
+### 11. `swarm-forge hook <action>`
 
 Manage a marker-delimited `.git/hooks/pre-commit` hook (`install`, `uninstall`, or `status`) that runs `swarm-forge doctor` while preserving existing custom hook lines.
 
@@ -287,7 +314,7 @@ swarm-forge hook <install|uninstall|status> [options]
 
 ---
 
-### 11. `swarm-forge swarm-plan <task>`
+### 12. `swarm-forge swarm-plan <task>`
 
 Generate a wave-based multi-agent execution plan with domain tagging, dependency DAGs, file ownership boundaries, and verification gates.
 
@@ -322,7 +349,7 @@ Token budgets are configurable per workspace in `swarm.config.yaml` under `budge
 
 ## Built-in Community Skills Registry (10 Skills)
 
-All 10 built-in skills in [`registry/index.json`](./registry/index.json) enforce least-privilege permissions and are continuously validated together across all 8 IDE targets for zero rule conflicts:
+All 10 built-in skills in [`registry/index.json`](./registry/index.json) enforce least-privilege permissions and are continuously validated together across all 8 IDE targets for zero rule conflicts and zero security findings:
 
 | Skill | Permissions | Tags | Description |
 | :--- | :--- | :--- | :--- |
@@ -354,23 +381,26 @@ Start immediately with a pre-configured stack preset via `npx swarm-forge init -
 
 ## Programmatic Usage
 
-`swarm-forge` exports its core engine, 8 IDE adapters, token analyzer, diff engine, reverse-importer, hook helpers, watch runner, and swarm planner as an ESM TypeScript library:
+`swarm-forge` exports its core engine, security audit scanner, 8 IDE adapters, token analyzer, diff engine, reverse-importer, hook helpers, watch runner, and swarm planner as an ESM TypeScript library:
 
 ```ts
 import {
   analyzeWorkspaceTokens,
+  auditWorkspaceSecurity,
   diffWorkspaceTargets,
   generateForTargets,
   generateSwarmPlan,
   importFromExistingRules,
   installPreCommitHook,
   loadWorkspace,
+  scanContentSecurity,
   startSyncWatch,
   validateWorkspace,
 } from "swarm-forge";
 
 const workspace = await loadWorkspace(process.cwd());
 const { validation, drift } = await validateWorkspace(workspace);
+const security = await auditWorkspaceSecurity(workspace, { includeGenerated: true });
 const tokens = analyzeWorkspaceTokens({
   config: workspace.config,
   rules: workspace.rules,
@@ -378,8 +408,8 @@ const tokens = analyzeWorkspaceTokens({
 });
 const diffs = await diffWorkspaceTargets(workspace);
 
-if (!validation.valid || !drift.inSync) {
-  console.error(validation.errors, drift.items, diffs.length);
+if (!validation.valid || !drift.inSync || !security.safe) {
+  console.error(validation.errors, drift.items, security.findings, diffs.length);
 }
 
 const files = generateForTargets({
@@ -408,8 +438,8 @@ npm run validate:registry
 
 - [Contributing Guide](./CONTRIBUTING.md) — Local development, adapter contract, and PR checklist
 - [Pull Request Template](./.github/pull_request_template.md) — Verification gates for contributors
-- [Security Policy](./SECURITY.md) — Vulnerability disclosure process and remote skill/path-traversal scope
-- [Changelog](./CHANGELOG.md) — Release notes for `0.2.0` and `0.1.0`
+- [Security Policy](./SECURITY.md) — Vulnerability disclosure process, `swarm-forge audit` scanner, and remote skill security gate
+- [Changelog](./CHANGELOG.md) — Release notes for `0.3.0`, `0.2.0`, and `0.1.0`
 - [Code of Conduct](./CODE_OF_CONDUCT.md) — Community standards
 
 ---
