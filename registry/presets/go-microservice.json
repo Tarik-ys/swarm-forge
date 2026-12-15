@@ -1,0 +1,32 @@
+{
+  "id": "go-microservice",
+  "name": "Go Microservice",
+  "description": "High-throughput Go microservice preset emphasizing context propagation, profiling, CI/CD container hygiene, security, and testing.",
+  "language": "Go",
+  "framework": "Microservice",
+  "targets": [
+    "antigravity",
+    "cursor",
+    "claude",
+    "agents-md",
+    "cline"
+  ],
+  "skills": [
+    "perf-optimizer",
+    "security-auditor",
+    "devops-ci-architect",
+    "test-architect"
+  ],
+  "rulesBody": "## Go Concurrency & Package Design\n\n- Propagate `context.Context` as the first parameter across I/O boundaries and enforce explicit timeouts and cancellation handling.\n- Wrap and return contextual errors using `%w` rather than discarding returned errors or panicking in request paths.\n- Bound goroutine concurrency, worker queues, and connection pools explicitly, and support graceful `SIGTERM` server draining.\n\n## Performance, Security & Containers\n\n- Validate inbound RPC/HTTP payloads, enforce bounded request sizes, and sanitize paths and outbound URLs against SSRF.\n- Base optimization decisions on reproducible Go benchmarks and `pprof` profiles rather than speculative complexity.\n- Build minimal, multi-stage, non-root container images with pinned base digests and least-privilege CI/CD workflows.\n\n## Testing & Verification\n\n- Run unit and integration suites with the race detector enabled (`-race`) and verify deterministic shutdown and error paths.\n",
+  "tags": [
+    "go",
+    "microservice",
+    "backend",
+    "concurrency",
+    "containers"
+  ],
+  "budget": {
+    "maxTokensPerTarget": 10000,
+    "warnThresholdPercent": 80
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "python-fastapi",
+  "name": "Python FastAPI Service",
+  "description": "Backend API preset for Python and FastAPI featuring strict Pydantic contracts, safe database migrations, security, and testing.",
+  "language": "Python",
+  "framework": "FastAPI",
+  "targets": [
+    "antigravity",
+    "cursor",
+    "copilot",
+    "claude",
+    "gemini"
+  ],
+  "skills": [
+    "api-designer",
+    "security-auditor",
+    "db-migration-guardian",
+    "test-architect"
+  ],
+  "rulesBody": "## Service Architecture & Contracts\n\n- Separate public Pydantic request/response schemas from internal ORM models so internal columns and secrets never leak.\n- Use FastAPI dependency injection for authentication, authorization guards, configuration settings, and scoped database sessions.\n- Keep `async def` route handlers strictly non-blocking by isolating synchronous drivers or CPU-heavy work in bounded executors.\n\n## Data Integrity & Security\n\n- Parameterize all database queries and design schema migrations using zero-downtime expand-and-contract phases.\n- Validate untrusted headers, query parameters, path identifiers, and request bodies at router boundaries with explicit HTTP status codes.\n- Redact credentials, tokens, and personal data from structured application logs and exception handlers.\n\n## Verification & Reliability\n\n- Cover API endpoints, authorization checks, and migration behaviors with isolated automated integration tests.\n- Verify type annotations, static checks, and test suites pass cleanly before marking changes complete.\n",
+  "tags": [
+    "python",
+    "fastapi",
+    "backend",
+    "api",
+    "pydantic"
+  ],
+  "budget": {
+    "maxTokensPerTarget": 10000,
+    "warnThresholdPercent": 80
+  }
+}

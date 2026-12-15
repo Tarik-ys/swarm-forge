@@ -1,0 +1,77 @@
+{
+  "name": "swarm-forge",
+  "version": "0.2.0",
+  "description": "Single source of truth for AI agent rules, skills, validation, and multi-agent swarm plans across AI coding IDEs.",
+  "author": "Tarik-ys",
+  "license": "MIT",
+  "keywords": [
+    "ai",
+    "cli",
+    "antigravity",
+    "cursor",
+    "windsurf",
+    "copilot",
+    "claude-code",
+    "agents-md",
+    "gemini",
+    "cline",
+    "multi-agent",
+    "swarm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tarik-ys/swarm-forge.git"
+  },
+  "homepage": "https://github.com/Tarik-ys/swarm-forge#readme",
+  "bugs": {
+    "url": "https://github.com/Tarik-ys/swarm-forge/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "swarm-forge": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "registry",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src tests scripts",
+    "lint:fix": "biome check --write src tests scripts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:registry": "tsx scripts/validate-registry.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.0.0",
+    "commander": "^13.1.0",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.15.0",
+    "tsup": "^8.5.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
