@@ -11,6 +11,7 @@ import {
   type SwarmConfig,
   parseRulesFile,
   parseSkillFile,
+  scanContentSecurity,
   validateRulesAndConfig,
 } from "../src/core/index.js";
 
@@ -301,6 +302,25 @@ describe("community skill and preset registry", () => {
       expect(validation.valid).toBe(true);
       expect(validation.errors).toEqual([]);
       expect(validation.warnings).toEqual([]);
+    }
+  });
+
+  it("passes scanContentSecurity with zero security findings across all 10 skills and 4 presets", () => {
+    const rawJson = JSON.parse(readFileSync(indexPath, "utf8")) as unknown;
+    const index = RegistryIndexSchema.parse(rawJson);
+
+    for (const entry of index.skills) {
+      const fullPath = path.join(registryDir, entry.file);
+      const rawSkill = readFileSync(fullPath, "utf8");
+      const findings = scanContentSecurity(rawSkill, `registry/${entry.file}`);
+      expect(findings).toEqual([]);
+    }
+
+    for (const entry of index.presets) {
+      const fullPath = path.join(registryDir, entry.file);
+      const preset = PresetSchema.parse(JSON.parse(readFileSync(fullPath, "utf8")));
+      const findings = scanContentSecurity(preset.rulesBody, `registry/${entry.file}#rulesBody`);
+      expect(findings).toEqual([]);
     }
   });
 });

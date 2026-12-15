@@ -12,6 +12,7 @@ import {
   formatZodError,
   parseRulesFile,
   parseSkillFile,
+  scanContentSecurity,
   validateRulesAndConfig,
 } from "../src/core/index.js";
 
@@ -129,14 +130,22 @@ function main(): void {
       continue;
     }
 
+    let rawSkill: string;
     let skillDoc: SkillDocument;
     try {
-      const rawSkill = readFileSync(absoluteSkillPath, "utf8");
+      rawSkill = readFileSync(absoluteSkillPath, "utf8");
       skillDoc = parseSkillFile(rawSkill, `registry/${entry.file}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       failures.push(`Failed to parse registry/${entry.file}: ${message}`);
       continue;
+    }
+
+    const skillSecurityFindings = scanContentSecurity(rawSkill, `registry/${entry.file}`);
+    for (const finding of skillSecurityFindings) {
+      failures.push(
+        `Security finding [${finding.id}/${finding.severity}] in ${finding.source}:${finding.line}: ${finding.message}`,
+      );
     }
 
     parsedSkills.push(skillDoc);
@@ -244,6 +253,16 @@ function main(): void {
 
     const preset = parsedPreset.data;
     parsedPresets.push(preset);
+
+    const presetSecurityFindings = scanContentSecurity(
+      preset.rulesBody,
+      `registry/${entry.file}#rulesBody`,
+    );
+    for (const finding of presetSecurityFindings) {
+      failures.push(
+        `Security finding [${finding.id}/${finding.severity}] in ${finding.source}:${finding.line}: ${finding.message}`,
+      );
+    }
 
     if (preset.id !== entry.id) {
       failures.push(
@@ -400,7 +419,7 @@ function main(): void {
   }
 
   console.log(
-    `Registry validation passed: ${parsedSkills.length} skill(s) and ${parsedPresets.length} preset(s) verified across ${IDE_TARGETS.length} IDE targets with exact parity and zero rule conflicts.`,
+    `Registry validation passed: ${parsedSkills.length} skill(s) and ${parsedPresets.length} preset(s) verified across ${IDE_TARGETS.length} IDE targets with exact parity, zero rule conflicts, and zero security findings.`,
   );
 }
 

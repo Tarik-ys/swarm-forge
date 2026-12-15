@@ -3,9 +3,11 @@ import type { Command } from "commander";
 import pc from "picocolors";
 import {
   type DriftItem,
+  type SecurityScanReport,
   type ValidationDiagnostic,
   type WorkspaceTokenReport,
   analyzeWorkspaceTokens,
+  auditWorkspaceSecurity,
   loadWorkspace,
   validateWorkspace,
 } from "../../core/index.js";
@@ -19,11 +21,13 @@ import {
   logWarn,
   renderProgressBar,
 } from "../utils/ui.js";
+import { formatSecurityFinding } from "./audit.js";
 
 export interface DoctorCommandOptions {
   dir?: string;
   json?: boolean;
   strict?: boolean;
+  security?: boolean;
 }
 
 export interface DoctorJsonReport {
@@ -37,6 +41,7 @@ export interface DoctorJsonReport {
   infos: ValidationDiagnostic[];
   drift: DriftItem[];
   tokens?: WorkspaceTokenReport;
+  security?: SecurityScanReport;
   summary: {
     errorCount: number;
     warningCount: number;
@@ -49,6 +54,7 @@ export async function runDoctorCommand(options: DoctorCommandOptions = {}): Prom
   const rootDir = path.resolve(options.dir ?? process.cwd());
   const strict = Boolean(options.strict);
   const jsonOutput = Boolean(options.json);
+  const securityEnabled = Boolean(options.security);
 
   try {
     const workspace = await loadWorkspace(rootDir);
@@ -58,11 +64,14 @@ export async function runDoctorCommand(options: DoctorCommandOptions = {}): Prom
       rules: workspace.rules,
       skills: workspace.skills,
     });
+    const security = securityEnabled ? await auditWorkspaceSecurity(workspace) : undefined;
     const driftIssues = drift.items.filter((item) => item.status !== "synced");
+    const securitySafe = security ? security.safe : true;
     const ok =
       validation.errors.length === 0 &&
       drift.inSync &&
-      (!strict || validation.warnings.length === 0);
+      (!strict || validation.warnings.length === 0) &&
+      securitySafe;
 
     if (jsonOutput) {
       const report: DoctorJsonReport = {
@@ -76,6 +85,7 @@ export async function runDoctorCommand(options: DoctorCommandOptions = {}): Prom
         infos: validation.infos,
         drift: drift.items,
         tokens,
+        ...(security ? { security } : {}),
         summary: {
           errorCount: validation.errors.length,
           warningCount: validation.warnings.length,
@@ -146,16 +156,49 @@ export async function runDoctorCommand(options: DoctorCommandOptions = {}): Prom
     }
     console.log("");
 
-    const summaryText = `Errors: ${validation.errors.length}, Warnings: ${validation.warnings.length}, Infos: ${validation.infos.length}, Drift: ${driftIssues.length}`;
+    if (security) {
+      console.log(pc.bold("Security Audit:"));
+      if (security.findings.length === 0) {
+        logSuccess(`No security findings across ${security.scannedSources.length} source file(s).`);
+      } else {
+        for (const finding of security.findings) {
+          console.log(formatSecurityFinding(finding));
+        }
+      }
+      console.log(
+        `  ${pc.dim("Summary:")} Critical: ${security.summary.critical}, High: ${security.summary.high}, Medium: ${security.summary.medium}, Low: ${security.summary.low}, Total: ${security.summary.total}`,
+      );
+      console.log("");
+    }
+
+    const summaryParts = [
+      `Errors: ${validation.errors.length}`,
+      `Warnings: ${validation.warnings.length}`,
+      `Infos: ${validation.infos.length}`,
+      `Drift: ${driftIssues.length}`,
+    ];
+    if (security) {
+      summaryParts.push(`Security Findings: ${security.summary.total}`);
+    }
+    const summaryText = summaryParts.join(", ");
 
     if (!ok) {
       if (
         strict &&
         validation.errors.length === 0 &&
         drift.inSync &&
+        securitySafe &&
         validation.warnings.length > 0
       ) {
         logError(`Doctor check failed in --strict mode due to warnings (${summaryText}).`);
+      } else if (
+        security &&
+        !security.safe &&
+        validation.errors.length === 0 &&
+        drift.inSync &&
+        (!strict || validation.warnings.length === 0)
+      ) {
+        logError(`Doctor check failed due to security audit findings (${summaryText}).`);
       } else {
         logError(`Doctor check failed (${summaryText}).`);
       }
@@ -163,7 +206,7 @@ export async function runDoctorCommand(options: DoctorCommandOptions = {}): Prom
       return;
     }
 
-    if (validation.warnings.length > 0) {
+    if (validation.warnings.length > 0 || (security && security.summary.total > 0)) {
       logWarn(`Workspace passed with warnings (${summaryText}).`);
     } else {
       logSuccess(`Workspace is healthy and in sync (${summaryText}).`);
@@ -213,6 +256,11 @@ export function registerDoctorCommand(program: Command): void {
     .option("-d, --dir <path>", "Workspace root directory", process.cwd())
     .option("--json", "Output structured JSON diagnostics", false)
     .option("--strict", "Treat validation warnings as errors", false)
+    .option(
+      "--security",
+      "Run workspace security audit for prompt injection, hidden Unicode, and secret leaks",
+      false,
+    )
     .action(async (options: DoctorCommandOptions) => {
       await runDoctorCommand(options);
     });
