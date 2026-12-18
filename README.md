@@ -424,6 +424,57 @@ console.log(files.length, tokens.totalSourceTokens, plan.waves.length);
 
 ---
 
+## GitHub Action
+
+Run `swarm-forge` directly in CI using the reusable composite action in [`action.yml`](./action.yml) (no npm registry publish required):
+
+```yaml
+name: AI Rules Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  swarm-forge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: forge
+        uses: Tarik-ys/swarm-forge@main
+        with:
+          working-directory: "."
+          strict: "false"
+          security: "true"
+          sync-check: "true"
+          fail-on: "high"
+          node-version: "22"
+      - name: Print summary outputs
+        if: always()
+        env:
+          OK: ${{ steps.forge.outputs.ok }}
+          ERRORS: ${{ steps.forge.outputs.error-count }}
+          WARNINGS: ${{ steps.forge.outputs.warning-count }}
+          SECURITY_SAFE: ${{ steps.forge.outputs.security-safe }}
+          REPORT_JSON: ${{ steps.forge.outputs.report-json }}
+        run: |
+          echo "ok=$OK errors=$ERRORS warnings=$WARNINGS security_safe=$SECURITY_SAFE report=$REPORT_JSON"
+```
+
+| Input | Default | Description |
+| :--- | :---: | :--- |
+| `working-directory` | `"."` | Workspace directory containing `swarm.config.yaml` |
+| `strict` | `"false"` | Treat validation warnings as errors (`doctor --strict`) |
+| `security` | `"true"` | Enable security auditing (`doctor --security` and `audit --fail-on`) |
+| `sync-check` | `"true"` | Verify generated IDE outputs are synced (`sync --check`) |
+| `fail-on` | `"high"` | Minimum security severity threshold (`critical`, `high`, `medium`, `low`) |
+| `node-version` | `"22"` | Node.js version configured via `actions/setup-node@v4` |
+
+Outputs: `ok`, `error-count`, `warning-count`, `security-safe`, and `report-json`. A Markdown summary table with error, warning, drift, sync, and security counts is written automatically to `$GITHUB_STEP_SUMMARY`.
+
+---
+
 ## Contributing, Security & Releases
 
 1. Create skills in `registry/skills/<skill-name>.md` or presets in `registry/presets/<preset-id>.json`, register them in [`registry/index.json`](./registry/index.json), and run:
