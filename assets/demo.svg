@@ -1,154 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" role="img" aria-label="swarm-forge v0.2.0 CLI workflow demo">
-  <title>swarm-forge v0.2.0 Terminal Demo</title>
-  <style>
-    .bg-canvas { fill: #06090f; }
-    .win-frame { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
-    .win-titlebar { fill: #161b22; }
-    .win-divider { stroke: #30363d; stroke-width: 1; }
-    .win-title {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      fill: #8b949e;
-      text-anchor: middle;
-    }
-    .win-badge {
-      font-family: "SF Mono", "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 600;
-      fill: #58a6ff;
-    }
-    .term {
-      font-family: "SF Mono", "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
-      white-space: pre;
-    }
-    .prompt { fill: #7ee787; font-weight: 700; }
-    .cmd { fill: #f0f6fc; font-weight: 600; }
-    .flag { fill: #79c0ff; }
-    .str { fill: #a5d6ff; }
-    .ok { fill: #3fb950; font-weight: 700; }
-    .info { fill: #58a6ff; }
-    .muted { fill: #8b949e; }
-    .text { fill: #c9d1d9; }
-    .accent { fill: #d2a8ff; font-weight: 600; }
-    .bar-track { fill: #21262d; }
-    .bar-ok { fill: #3fb950; }
-    .bar-mid { fill: #58a6ff; }
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="920" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">swarm-forge CLI workflow</title>
+  <desc id="desc">Static terminal card showing init, stats, doctor --security, and sync commands for swarm-forge v0.3.0.</desc>
 
-    @keyframes reveal {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
+  <!-- Flat GitHub-dark terminal card with 1px hairline border -->
+  <rect x="0.5" y="0.5" width="919" height="389" rx="8" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
+  <line x1="0.5" y1="40" x2="919.5" y2="40" stroke="#21262d" stroke-width="1"/>
 
-    .step { opacity: 0; animation: reveal 0.35s ease-out forwards; }
-    .s1 { animation-delay: 0.2s; }
-    .s2 { animation-delay: 0.9s; }
-    .s3 { animation-delay: 1.7s; }
-    .s4 { animation-delay: 2.3s; }
-    .s5 { animation-delay: 3.3s; }
-    .s6 { animation-delay: 3.9s; }
-    .s7 { animation-delay: 4.7s; }
-    .s8 { animation-delay: 5.3s; }
-    .s9 { animation-delay: 6.2s; }
-    .s10 { animation-delay: 6.9s; }
-    .s11 { animation-delay: 7.7s; }
-    .cursor { animation: blink 1.05s step-end infinite; fill: #7ee787; }
+  <!-- Muted grey window controls -->
+  <circle cx="24" cy="20" r="4.5" fill="#30363d"/>
+  <circle cx="40" cy="20" r="4.5" fill="#30363d"/>
+  <circle cx="56" cy="20" r="4.5" fill="#30363d"/>
 
-    @media (prefers-reduced-motion: reduce) {
-      .step { opacity: 1; animation: none; }
-      .cursor { animation: none; }
-    }
-  </style>
+  <!-- Title bar metadata -->
+  <text x="460" y="24" text-anchor="middle" fill="#6e7681" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="500">swarm-forge</text>
+  <text x="894" y="24" text-anchor="end" fill="#6e7681" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="400">v0.3.0</text>
 
-  <!-- Outer background -->
-  <rect class="bg-canvas" x="0" y="0" width="920" height="520" rx="14" />
+  <!-- Terminal body (clean static monospace) -->
+  <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5">
+    <!-- 1. init -->
+    <text x="28" y="68"><tspan fill="#6e7681">$ </tspan><tspan fill="#e6edf3">npx swarm-forge init </tspan><tspan fill="#8b949e">--preset node-ts-cli</tspan></text>
+    <text x="28" y="90"><tspan fill="#3fb950">&#10003;</tspan><tspan fill="#8b949e"> Loaded preset node-ts-cli (5 default targets)</tspan></text>
+    <text x="28" y="110"><tspan fill="#3fb950">&#10003;</tspan><tspan fill="#8b949e"> Created swarm.config.yaml, rules.md, and skills/</tspan></text>
 
-  <!-- macOS Terminal Window -->
-  <rect class="win-frame" x="14" y="14" width="892" height="492" rx="12" />
-  <path class="win-titlebar" d="M 14 26 Q 14 14 26 14 L 894 14 Q 906 14 906 26 L 906 52 L 14 52 Z" />
-  <line class="win-divider" x1="14" y1="52" x2="906" y2="52" />
+    <!-- 2. stats -->
+    <text x="28" y="142"><tspan fill="#6e7681">$ </tspan><tspan fill="#e6edf3">npx swarm-forge stats</tspan></text>
+    <g fill="#6e7681" font-size="11.5">
+      <text x="44" y="164">TARGET</text>
+      <text x="172" y="164">TOKENS</text>
+      <text x="352" y="164" text-anchor="end">USAGE</text>
+      <text x="388" y="164">STATUS</text>
+    </g>
+    <g font-size="12">
+      <text x="44" y="185" fill="#e6edf3">antigravity</text>
+      <text x="172" y="185" fill="#8b949e">1,840 / 6,000</text>
+      <text x="352" y="185" text-anchor="end" fill="#8b949e">31%</text>
+      <text x="388" y="185" fill="#3fb950">ok</text>
 
-  <!-- Window controls -->
-  <circle cx="38" cy="33" r="6" fill="#ff5f56" />
-  <circle cx="58" cy="33" r="6" fill="#ffbd2e" />
-  <circle cx="78" cy="33" r="6" fill="#27c93f" />
+      <text x="44" y="205" fill="#e6edf3">cursor</text>
+      <text x="172" y="205" fill="#8b949e">2,110 / 3,500</text>
+      <text x="352" y="205" text-anchor="end" fill="#8b949e">60%</text>
+      <text x="388" y="205" fill="#3fb950">ok</text>
 
-  <!-- Title and version badge -->
-  <text class="win-title" x="460" y="37">swarm-forge — zsh — 108x28</text>
-  <rect x="824" y="22" width="66" height="22" rx="6" fill="#1f6feb" fill-opacity="0.18" stroke="#388bfd" stroke-opacity="0.45" />
-  <text class="win-badge" x="857" y="36.5" text-anchor="middle">v0.2.0</text>
+      <text x="44" y="225" fill="#e6edf3">claude</text>
+      <text x="172" y="225" fill="#8b949e">1,720 / 5,000</text>
+      <text x="352" y="225" text-anchor="end" fill="#8b949e">34%</text>
+      <text x="388" y="225" fill="#3fb950">ok</text>
 
-  <!-- Step 1: init command -->
-  <g class="step s1">
-    <text class="term" x="34" y="82"><tspan class="prompt">❯</tspan><tspan class="cmd"> npx swarm-forge init </tspan><tspan class="flag">--yes --preset</tspan><tspan class="str"> node-ts-cli</tspan></text>
-  </g>
-  <g class="step s2">
-    <text class="term" x="34" y="103"><tspan class="ok">✓</tspan><tspan class="text"> Loaded preset </tspan><tspan class="accent">node-ts-cli</tspan><tspan class="muted"> (TypeScript · Node.js CLI · 5 default targets)</tspan></text>
-    <text class="term" x="34" y="122"><tspan class="ok">✓</tspan><tspan class="text"> Created </tspan><tspan class="info">swarm.config.yaml</tspan><tspan class="text">, </tspan><tspan class="info">rules.md</tspan><tspan class="text">, and </tspan><tspan class="accent">4 skills</tspan><tspan class="muted"> in skills/</tspan></text>
-  </g>
+      <text x="44" y="245" fill="#e6edf3">agents-md</text>
+      <text x="172" y="245" fill="#8b949e">1,690 / 4,500</text>
+      <text x="352" y="245" text-anchor="end" fill="#8b949e">38%</text>
+      <text x="388" y="245" fill="#3fb950">ok</text>
+    </g>
 
-  <!-- Step 2: stats command with progress bars -->
-  <g class="step s3">
-    <text class="term" x="34" y="154"><tspan class="prompt">❯</tspan><tspan class="cmd"> npx swarm-forge stats</tspan></text>
-  </g>
-  <g class="step s4">
-    <text class="term" x="34" y="175"><tspan class="muted">  TARGET       BUDGET USAGE                 TOKENS          STATUS</tspan></text>
+    <!-- 3. doctor security -->
+    <text x="28" y="277"><tspan fill="#6e7681">$ </tspan><tspan fill="#e6edf3">npx swarm-forge doctor </tspan><tspan fill="#8b949e">--security</tspan></text>
+    <text x="28" y="299"><tspan fill="#3fb950">&#10003;</tspan><tspan fill="#8b949e"> Workspace healthy (0 errors, 0 warnings, 0 drift)</tspan></text>
+    <text x="28" y="319"><tspan fill="#3fb950">&#10003;</tspan><tspan fill="#8b949e"> Security audit passed (0 prompt injections, 0 secret leaks)</tspan></text>
 
-    <text class="term" x="34" y="196"><tspan class="text">  antigravity</tspan></text>
-    <rect class="bar-track" x="148" y="185" width="160" height="11" rx="3" />
-    <rect class="bar-ok" x="148" y="185" width="49" height="11" rx="3" />
-    <text class="term" x="320" y="196"><tspan class="info">1,840</tspan><tspan class="muted"> / 6,000 (31%)</tspan><tspan class="ok">   OK</tspan></text>
-
-    <text class="term" x="34" y="216"><tspan class="text">  cursor</tspan></text>
-    <rect class="bar-track" x="148" y="205" width="160" height="11" rx="3" />
-    <rect class="bar-mid" x="148" y="205" width="96" height="11" rx="3" />
-    <text class="term" x="320" y="216"><tspan class="info">2,110</tspan><tspan class="muted"> / 3,500 (60%)</tspan><tspan class="ok">   OK</tspan></text>
-
-    <text class="term" x="34" y="236"><tspan class="text">  claude</tspan></text>
-    <rect class="bar-track" x="148" y="225" width="160" height="11" rx="3" />
-    <rect class="bar-ok" x="148" y="225" width="54" height="11" rx="3" />
-    <text class="term" x="320" y="236"><tspan class="info">1,720</tspan><tspan class="muted"> / 5,000 (34%)</tspan><tspan class="ok">   OK</tspan></text>
-
-    <text class="term" x="34" y="256"><tspan class="text">  agents-md</tspan></text>
-    <rect class="bar-track" x="148" y="245" width="160" height="11" rx="3" />
-    <rect class="bar-ok" x="148" y="245" width="60" height="11" rx="3" />
-    <text class="term" x="320" y="256"><tspan class="info">1,690</tspan><tspan class="muted"> / 4,500 (38%)</tspan><tspan class="ok">   OK</tspan></text>
-  </g>
-
-  <!-- Step 3: doctor command -->
-  <g class="step s5">
-    <text class="term" x="34" y="288"><tspan class="prompt">❯</tspan><tspan class="cmd"> npx swarm-forge doctor</tspan></text>
-  </g>
-  <g class="step s6">
-    <text class="term" x="34" y="309"><tspan class="ok">✓</tspan><tspan class="ok"> Workspace is healthy and in sync</tspan><tspan class="muted"> (0 errors, 0 warnings, 0 drift · budgets OK)</tspan></text>
-  </g>
-
-  <!-- Step 4: sync across 8 IDE targets -->
-  <g class="step s7">
-    <text class="term" x="34" y="341"><tspan class="prompt">❯</tspan><tspan class="cmd"> npx swarm-forge sync</tspan></text>
-  </g>
-  <g class="step s8">
-    <text class="term" x="34" y="362"><tspan class="ok">✓</tspan><tspan class="text"> Synced </tspan><tspan class="accent">8 IDE targets</tspan><tspan class="muted">: antigravity, cursor, windsurf, copilot, claude, agents-md, gemini, cline</tspan></text>
-    <text class="term" x="34" y="381"><tspan class="muted">  → .antigravity/ · .cursor/rules/ · .windsurfrules · copilot · CLAUDE.md · AGENTS.md · GEMINI.md · .clinerules</tspan></text>
-  </g>
-
-  <!-- Step 5: swarm-plan command -->
-  <g class="step s9">
-    <text class="term" x="34" y="413"><tspan class="prompt">❯</tspan><tspan class="cmd"> npx swarm-forge swarm-plan </tspan><tspan class="str">"Add OAuth2 RBAC middleware"</tspan></text>
-  </g>
-  <g class="step s10">
-    <text class="term" x="34" y="434"><tspan class="ok">✓</tspan><tspan class="text"> Generated 4-wave DAG </tspan><tspan class="info">[auth, security, api]</tspan><tspan class="muted"> · 4 roles (architect → coder → reviewer → tester)</tspan></text>
-    <text class="term" x="34" y="453"><tspan class="muted">  Wave 1: </tspan><tspan class="accent">architect</tspan><tspan class="muted"> (contracts)  Wave 2: </tspan><tspan class="accent">coder</tspan><tspan class="muted"> (RBAC)  Wave 3: </tspan><tspan class="accent">reviewer</tspan><tspan class="muted"> (OWASP)  Wave 4: </tspan><tspan class="accent">tester</tspan><tspan class="muted"> (E2E)</tspan></text>
-  </g>
-
-  <!-- Active trailing prompt -->
-  <g class="step s11">
-    <text class="term" x="34" y="485"><tspan class="prompt">❯</tspan></text>
-    <rect class="cursor" x="48" y="473" width="8.5" height="15" rx="1.5" />
+    <!-- 4. sync -->
+    <text x="28" y="347"><tspan fill="#6e7681">$ </tspan><tspan fill="#e6edf3">npx swarm-forge sync</tspan></text>
+    <text x="28" y="367"><tspan fill="#3fb950">&#10003;</tspan><tspan fill="#8b949e"> Synced 8 targets: antigravity, cursor, windsurf, copilot, claude, agents-md, gemini, cline</tspan></text>
   </g>
 </svg>
