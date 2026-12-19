@@ -1,0 +1,246 @@
+name: swarm-forge
+description: Validate AI agent rules, skill permissions, IDE sync drift, token budgets, and security threats across 8 AI coding IDEs.
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  working-directory:
+    description: Path to the workspace directory containing swarm.config.yaml.
+    required: false
+    default: "."
+  strict:
+    description: Treat validation warnings as errors when running swarm-forge doctor.
+    required: false
+    default: "false"
+  security:
+    description: Run workspace security auditing via doctor --security and audit --fail-on.
+    required: false
+    default: "true"
+  sync-check:
+    description: Verify generated IDE target files are up to date via swarm-forge sync --check.
+    required: false
+    default: "true"
+  fail-on:
+    description: Minimum security finding severity threshold to fail (critical, high, medium, low).
+    required: false
+    default: "high"
+  node-version:
+    description: Node.js version to configure for running swarm-forge.
+    required: false
+    default: "22"
+
+outputs:
+  ok:
+    description: Whether all enabled checks passed ("true" or "false").
+    value: ${{ steps.check.outputs.ok }}
+  error-count:
+    description: Number of validation errors reported by swarm-forge doctor.
+    value: ${{ steps.check.outputs.error-count }}
+  warning-count:
+    description: Number of validation warnings reported by swarm-forge doctor.
+    value: ${{ steps.check.outputs.warning-count }}
+  security-safe:
+    description: Whether the security audit passed the configured fail-on threshold ("true" or "false").
+    value: ${{ steps.check.outputs.security-safe }}
+  report-json:
+    description: File path to the JSON report emitted by swarm-forge doctor.
+    value: ${{ steps.check.outputs.report-json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Build swarm-forge CLI
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        npm --prefix "$ACTION_PATH" ci --no-audit --no-fund
+        npm --prefix "$ACTION_PATH" run build
+
+    - name: Run swarm-forge checks
+      id: check
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        WORK_DIR: ${{ inputs.working-directory }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_SECURITY: ${{ inputs.security }}
+        INPUT_SYNC_CHECK: ${{ inputs.sync-check }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+
+        CLI_PATH="$ACTION_PATH/dist/cli.js"
+        TEMP_DIR="${RUNNER_TEMP:-/tmp}"
+        REPORT_PATH="$TEMP_DIR/swarm-forge-report.json"
+        AUDIT_PATH="$TEMP_DIR/swarm-forge-audit.json"
+
+        DOCTOR_ARGS=(doctor --dir "$WORK_DIR" --json)
+        if [[ "$INPUT_SECURITY" == "true" ]]; then
+          DOCTOR_ARGS+=(--security)
+        fi
+        if [[ "$INPUT_STRICT" == "true" ]]; then
+          DOCTOR_ARGS+=(--strict)
+        fi
+
+        DOCTOR_EXIT=0
+        node "$CLI_PATH" "${DOCTOR_ARGS[@]}" > "$REPORT_PATH" || DOCTOR_EXIT=$?
+
+        AUDIT_EXIT=0
+        if [[ "$INPUT_SECURITY" == "true" ]]; then
+          node "$CLI_PATH" audit --dir "$WORK_DIR" --fail-on "$INPUT_FAIL_ON" --json > "$AUDIT_PATH" || AUDIT_EXIT=$?
+        fi
+
+        SYNC_EXIT=0
+        SYNC_STATUS="skipped"
+        if [[ "$INPUT_SYNC_CHECK" == "true" ]]; then
+          if node "$CLI_PATH" sync --dir "$WORK_DIR" --check; then
+            SYNC_STATUS="in-sync"
+          else
+            SYNC_EXIT=$?
+            SYNC_STATUS="drift"
+          fi
+        fi
+
+        export REPORT_PATH AUDIT_PATH DOCTOR_EXIT AUDIT_EXIT SYNC_EXIT SYNC_STATUS
+
+        node --input-type=module -e '
+        import { appendFileSync, existsSync, readFileSync } from "node:fs";
+
+        const reportPath = process.env.REPORT_PATH;
+        const auditPath = process.env.AUDIT_PATH;
+        const outputPath = process.env.GITHUB_OUTPUT;
+        const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+        const securityEnabled = process.env.INPUT_SECURITY === "true";
+        const syncCheckEnabled = process.env.INPUT_SYNC_CHECK === "true";
+        const strictEnabled = process.env.INPUT_STRICT === "true";
+        const failOn = process.env.INPUT_FAIL_ON || "high";
+        const doctorExit = Number(process.env.DOCTOR_EXIT || "0");
+        const auditExit = Number(process.env.AUDIT_EXIT || "0");
+        const syncExit = Number(process.env.SYNC_EXIT || "0");
+        const syncStatus = process.env.SYNC_STATUS || "skipped";
+
+        let doctorReport = null;
+        let doctorParseError = null;
+        try {
+          doctorReport = JSON.parse(readFileSync(reportPath, "utf8"));
+        } catch (err) {
+          doctorParseError = err instanceof Error ? err.message : String(err);
+        }
+
+        let auditReport = null;
+        let auditParseError = null;
+        if (securityEnabled && existsSync(auditPath)) {
+          try {
+            auditReport = JSON.parse(readFileSync(auditPath, "utf8"));
+          } catch (err) {
+            auditParseError = err instanceof Error ? err.message : String(err);
+          }
+        }
+
+        const errorCount = doctorReport?.summary?.errorCount ?? (doctorExit !== 0 || doctorParseError ? 1 : 0);
+        const warningCount = doctorReport?.summary?.warningCount ?? 0;
+        const driftCount = doctorReport?.summary?.driftCount ?? 0;
+
+        let securitySafe = true;
+        let securitySummary = { critical: 0, high: 0, medium: 0, low: 0, total: 0 };
+        if (securityEnabled) {
+          if (auditReport && typeof auditReport.safe === "boolean") {
+            securitySafe = auditReport.safe && auditExit === 0;
+            securitySummary = auditReport.summary ?? securitySummary;
+          } else if (auditParseError || auditExit !== 0) {
+            securitySafe = false;
+            securitySummary = doctorReport?.security?.summary ?? securitySummary;
+          } else if (doctorReport?.security && typeof doctorReport.security.safe === "boolean") {
+            securitySafe = doctorReport.security.safe;
+            securitySummary = doctorReport.security.summary ?? securitySummary;
+          } else {
+            securitySafe = false;
+          }
+        }
+
+        const doctorOk = Boolean(doctorReport?.ok) && doctorExit === 0;
+        const syncOk = !syncCheckEnabled || syncExit === 0;
+        const ok = doctorOk && securitySafe && syncOk;
+
+        if (outputPath) {
+          const outputs = [
+            `ok=${ok ? "true" : "false"}`,
+            `error-count=${errorCount}`,
+            `warning-count=${warningCount}`,
+            `security-safe=${securitySafe ? "true" : "false"}`,
+            `report-json=${reportPath}`,
+          ];
+          appendFileSync(outputPath, `${outputs.join("\n")}\n`, "utf8");
+        }
+
+        const statusBadge = ok ? "PASS" : "FAIL";
+        const securityLabel = securityEnabled
+          ? `${securitySafe ? "safe" : "unsafe"} (critical: ${securitySummary.critical}, high: ${securitySummary.high}, medium: ${securitySummary.medium}, low: ${securitySummary.low}, total: ${securitySummary.total}; fail-on: ${failOn})`
+          : "skipped";
+
+        const lines = [
+          `## swarm-forge Check Summary (${statusBadge})`,
+          "",
+          "| Check | Status / Count |",
+          "| :--- | :--- |",
+          `| Overall | ${ok ? "Passed" : "Failed"} |`,
+          `| Strict mode | ${strictEnabled ? "enabled" : "disabled"} |`,
+          `| Errors | ${errorCount} |`,
+          `| Warnings | ${warningCount} |`,
+          `| Sync drift items | ${driftCount} |`,
+          `| Sync check | ${syncStatus} |`,
+          `| Security audit | ${securityLabel} |`,
+          "",
+        ];
+
+        if (doctorParseError) {
+          lines.push(`> Failed to parse doctor JSON report: ${doctorParseError}`, "");
+        }
+        if (auditParseError) {
+          lines.push(`> Failed to parse security audit JSON report: ${auditParseError}`, "");
+        }
+
+        if (Array.isArray(doctorReport?.errors) && doctorReport.errors.length > 0) {
+          lines.push("### Errors", "");
+          for (const diag of doctorReport.errors) {
+            lines.push(`- \`${diag.code}\` (${diag.source}): ${diag.message}`);
+          }
+          lines.push("");
+        }
+
+        if (Array.isArray(doctorReport?.warnings) && doctorReport.warnings.length > 0) {
+          lines.push("### Warnings", "");
+          for (const diag of doctorReport.warnings) {
+            lines.push(`- \`${diag.code}\` (${diag.source}): ${diag.message}`);
+          }
+          lines.push("");
+        }
+
+        if (Array.isArray(auditReport?.findings) && auditReport.findings.length > 0) {
+          lines.push("### Security Findings", "");
+          for (const finding of auditReport.findings) {
+            lines.push(
+              `- **[${String(finding.severity).toUpperCase()}]** \`${finding.id}\` (${finding.source}:${finding.line}): ${finding.message}`,
+            );
+          }
+          lines.push("");
+        }
+
+        if (summaryPath) {
+          appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");
+        }
+
+        console.log(lines.join("\n"));
+
+        if (!ok) {
+          process.exit(1);
+        }
+        '
