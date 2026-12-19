@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-19
+
+### Added
+
+- **Per-File Context Inspector (`src/core/explain.ts`, `swarm-forge explain <file>`):**
+  - Resolves which workspace rule document, skills, and agent roles apply to any normalized POSIX file path using full glob matching (including `**`, `*`, `?`, and brace expansion).
+  - Surfaces matched glob patterns, skill permissions, triggers, agent focus rules, `[READ-ONLY]` role badges, and exact BPE-estimated token usage vs. tokens saved (`--dir`, `--all`, `--json`).
+  - Exported `normalizePosixPath`, `matchesGlob`, `explainFileContext`, and TypeScript types (`ExplainedRule`, `ExplainedSkill`, `ExplainedAgent`, `ExplainResult`) plus `ExplainCommandOptions` and `runExplainCommand`.
+  - Added `tests/explain.test.ts` covering glob matching, path normalization, rule/skill/agent matching, read-only badges, token savings, and CLI flags.
+- **Static Docs & Interactive File Context Explorer (`docs/index.html`, `.github/workflows/pages.yml`):**
+  - Added a flat, static monochrome documentation site and GitHub Pages deployment workflow (`docs/.nojekyll`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`).
+  - Includes an interactive browser-based File Context Explorer simulating `swarm-forge explain <file>` across the 10 built-in registry skills with sample file chips, editable path input, read-only role indicators, and live token savings bars.
+  - Added concise 16-command CLI reference grouped by category and 8-IDE output matrix.
+
+### Changed
+
+- Registered 16 total CLI commands in `src/cli/index.ts` and updated fallback version string to `0.5.0`.
+- Bumped package version to `0.5.0` and updated `README.md` with `swarm-forge explain` documentation and the live Pages link.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

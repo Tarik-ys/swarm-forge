@@ -8,11 +8,14 @@ Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, 
 
 ![swarm-forge terminal demo](./assets/demo.svg)
 
+**[Docs & Interactive Context Explorer →](https://tarik-ys.github.io/swarm-forge/)**
+
 ---
 
 ## Key Features
 
 - **Write Once, Sync Across 8 IDEs**: Compile `rules.md` + `skills/` into deterministic native files for Google Antigravity, Cursor, Windsurf, GitHub Copilot, Claude Code, `AGENTS.md`, Gemini CLI, and Cline / Roo Code—with live `--watch` mode (`startSyncWatch`).
+- **Per-File Context Inspector (`explain`)**: Check exactly which rule, skills, agents, permissions (`[READ-ONLY]` badges), and estimated BPE tokens apply to any file path—and how many tokens are saved by glob scoping.
 - **Native MCP Stdio Server (`mcp`)**: Zero-dependency JSON-RPC 2.0 server (`2024-11-05`) exposing 6 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
 - **Self-Contained HTML Governance Report (`report`)**: Generate an offline, flat monochrome HTML dashboard covering token budgets, Agent × Permission × Skill matrix, redacted security findings with search/filters, and IDE sync drift.
 - **Deterministic Rule Optimizer (`optimize`)**: Deduplicate exact rules per section, normalize whitespace/CRLF, and trim safe filler prose while preserving YAML frontmatter and fenced code blocks verbatim—preview by default, idempotent.
@@ -99,6 +102,7 @@ Inspect token budgets, optimize rules, preview diffs, scan for prompt-injection 
 
 ```bash
 npx swarm-forge stats
+npx swarm-forge explain src/api/auth.ts
 npx swarm-forge optimize --apply --sync
 npx swarm-forge diff --stat
 npx swarm-forge audit --include-generated
@@ -111,7 +115,7 @@ npx swarm-forge swarm-plan "Build OAuth2 RBAC middleware with rate limiting" --f
 
 ---
 
-## CLI Command Reference (15 Commands)
+## CLI Command Reference (16 Commands)
 
 ### 1. `swarm-forge init`
 
@@ -379,6 +383,22 @@ swarm-forge mcp [options]
 
 ---
 
+### 16. `swarm-forge explain <file-path>`
+
+Inspect which workspace rule document, skills, agents, permissions (`[READ-ONLY]` badges), and estimated BPE tokens apply to a specific file path—showing exact matched glob patterns and tokens saved.
+
+```bash
+swarm-forge explain <file-path> [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `-d, --dir <path>` | Workspace root directory |
+| `-a, --all` | Show unmatched skills and agents as well |
+| `--json` | Output the full `ExplainResult` structure as JSON |
+
+---
+
 ## Supported AI IDEs Matrix (8 Targets)
 
 | Target ID | IDE / Tool | Output Path(s) | Default Token Limit | Multi-Skill Support |
@@ -539,7 +559,7 @@ npm run validate:registry
 - [Contributing Guide](./CONTRIBUTING.md) — Local development, adapter contract, and PR checklist
 - [Pull Request Template](./.github/pull_request_template.md) — Verification gates for contributors
 - [Security Policy](./SECURITY.md) — Vulnerability disclosure process, `swarm-forge audit` scanner, and remote skill security gate
-- [Changelog](./CHANGELOG.md) — Release notes for `0.4.0`, `0.3.0`, `0.2.0`, and `0.1.0`
+- [Changelog](./CHANGELOG.md) — Release notes for `0.5.0`, `0.4.0`, `0.3.0`, `0.2.0`, and `0.1.0`
 - [Code of Conduct](./CODE_OF_CONDUCT.md) — Community standards
 
 ---

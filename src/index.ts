@@ -4,6 +4,10 @@ export {
   runAuditCommand,
 } from "./cli/commands/audit.js";
 export {
+  type ExplainCommandOptions,
+  runExplainCommand,
+} from "./cli/commands/explain.js";
+export {
   type HookAction,
   type HookCommandOptions,
   type HookInstallResult,
