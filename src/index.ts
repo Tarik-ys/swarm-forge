@@ -14,6 +14,18 @@ export {
   uninstallPreCommitHook,
 } from "./cli/commands/hook.js";
 export {
+  type McpCommandOptions,
+  runMcpCommand,
+} from "./cli/commands/mcp.js";
+export {
+  type OptimizeCommandOptions,
+  runOptimizeCommand,
+} from "./cli/commands/optimize.js";
+export {
+  type ReportCommandOptions,
+  runReportCommand,
+} from "./cli/commands/report.js";
+export {
   type SyncCommandOptions,
   type SyncFileChange,
   type SyncSummary,

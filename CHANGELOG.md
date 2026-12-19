@@ -7,12 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 ### Added
 
+- **Native MCP Stdio Server (`src/core/mcp.ts`, `swarm-forge mcp`):**
+  - Implements a zero-dependency JSON-RPC 2.0 MCP server over newline-delimited stdio (`MCP_PROTOCOL_VERSION = "2024-11-05"`).
+  - Exposes 6 governance tools: `list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, and `plan_swarm_task`.
+  - Exposes resources: `swarm://config`, `swarm://rules`, and `swarm://skills/<name>`.
+  - Added `--print-config` flag to output ready-to-paste MCP client configuration JSON (`-d/--dir`, `--print-config`).
+  - Added `tests/mcp.test.ts` covering protocol lifecycle, all 6 tools (including secret redaction), resources, stdio framing, and `--print-config`.
+- **Self-Contained HTML Governance Report (`src/core/report.ts`, `swarm-forge report`):**
+  - Generates a static, offline-ready, flat monochrome HTML report (`-d/--dir`, `-o/--out`, `--include-generated`, `--fail-on`, `--title`) with zero external assets, gradients, shadows, or animations.
+  - Includes token budget utilization bars, Agent × Permission × Skill matrix flagging over-privileged reviewers, redacted security findings with live search and severity filtering, and IDE sync drift status.
+  - Added `tests/report.test.ts` covering HTML/XSS escaping, secret redaction, inline JS syntax, determinism, and CLI execution.
+- **Deterministic Rule Optimizer (`src/core/optimizer.ts`, `swarm-forge optimize`):**
+  - Optimizes `rules.md` deterministically (CRLF normalization, trailing whitespace trim, blank line collapsing, per-section exact rule deduplication, and safe filler prose trimming) while preserving YAML frontmatter and fenced code blocks verbatim.
+  - Defaults to safe preview mode (`--apply` to write, `--dry-run` to force preview, `--json`, `--sync` to re-sync IDE targets).
+  - Added `tests/optimizer.test.ts` covering edge cases, idempotency, CLI options, and `doctor --fix`.
+- **Doctor Auto-Fix (`swarm-forge doctor --fix`):**
+  - Applies safe deterministic fixes before validating: deduplicates `config.skills` and per-agent `skills`, adds default `permissions` on `MISSING_PERMISSIONS_METADATA`, and re-syncs drifted IDE targets. Never suppresses `RULE_CONFLICT` or security findings.
 - **Reusable Composite GitHub Action (`action.yml`):**
   - Runs `swarm-forge doctor`, optional security auditing (`doctor --security` and `audit --fail-on`), and `sync --check` directly from the repository with zero npm publish dependency.
   - Exposes `ok`, `error-count`, `warning-count`, `security-safe`, and `report-json` outputs, passes all inputs via `env:` to prevent script injection, and writes a Markdown summary table to `$GITHUB_STEP_SUMMARY`.
   - Added manifest validation tests in `tests/action.test.ts` and usage documentation in `README.md`.
+
+### Changed
+
+- Registered 15 total CLI commands in `src/cli/index.ts` and exported `mcp`, `optimizer`, and `report` modules and command runners from `src/core/index.ts` and `src/index.ts`.
+- Bumped package version to `0.4.0` and added `mcp` and `governance` package keywords.
+- Updated `assets/demo.svg` and `README.md` for `v0.4.0`.
 
 ## [0.3.0] - 2026-12-15
 
@@ -83,6 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 6 built-in community skills: `security-auditor`, `test-architect`, `api-designer`, `perf-optimizer`, `pr-reviewer`, and `docs-maintainer`.
 - Automated CI workflows, registry validation script, Vitest test suite, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and MIT `LICENSE`.
 
+[0.4.0]: https://github.com/Tarik-ys/swarm-forge/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Tarik-ys/swarm-forge/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tarik-ys/swarm-forge/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Tarik-ys/swarm-forge/releases/tag/v0.1.0

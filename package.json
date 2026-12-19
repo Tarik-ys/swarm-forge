@@ -1,6 +1,6 @@
 {
   "name": "swarm-forge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Single source of truth for AI agent rules, skills, validation, and multi-agent swarm plans across AI coding IDEs.",
   "author": "Tarik-ys",
   "license": "MIT",
@@ -18,7 +18,9 @@
     "multi-agent",
     "swarm",
     "security",
-    "prompt-injection"
+    "prompt-injection",
+    "mcp",
+    "governance"
   ],
   "repository": {
     "type": "git",

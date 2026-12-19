@@ -1,16 +1,10 @@
 # swarm-forge
 
-[![CI](https://github.com/Tarik-ys/swarm-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/Tarik-ys/swarm-forge/actions/workflows/ci.yml)
-[![Validate Registry](https://github.com/Tarik-ys/swarm-forge/actions/workflows/validate-registry.yml/badge.svg)](https://github.com/Tarik-ys/swarm-forge/actions/workflows/validate-registry.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)](https://www.typescriptlang.org/)
-
-**Single source of truth for AI agent rules, reusable skills, security auditing, token budgets, conflict detection, and multi-agent swarm execution plans across 8 AI coding IDEs.**
+**Single source of truth for AI agent rules, reusable skills, security auditing, token budgets, HTML governance reports, an MCP stdio server, and multi-agent swarm plans across 8 AI coding IDEs.**
 
 Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, **Windsurf**, **GitHub Copilot**, **Claude Code**, **AGENTS.md**, **Gemini CLI**, and **Cline / Roo Code**—each expecting its own rule files and metadata conventions. Maintaining `.antigravity/rules.md`, `.cursor/rules/*.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `.clinerules` by hand causes rule drift, context bloat, contradictory instructions, hidden prompt injections, and over-privileged agent roles.
 
-**`swarm-forge`** lets you author or reverse-import your project rules, skills, token budgets, and agent roles once in `swarm.config.yaml`, `rules.md`, and `skills/`, audit them for security threats, conflicts, and permission hygiene, preview unified diffs, sync deterministically across all 8 IDE targets, and plan wave-structured multi-agent executions.
+**`swarm-forge`** lets you author or reverse-import your project rules, skills, token budgets, and agent roles once in `swarm.config.yaml`, `rules.md`, and `skills/`, optimize them deterministically, audit them for security threats, conflicts, and permission hygiene, generate self-contained HTML governance reports, expose governance tools over native MCP stdio, sync across all 8 IDE targets, and plan wave-structured multi-agent executions.
 
 ![swarm-forge terminal demo](./assets/demo.svg)
 
@@ -19,14 +13,14 @@ Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, 
 ## Key Features
 
 - **Write Once, Sync Across 8 IDEs**: Compile `rules.md` + `skills/` into deterministic native files for Google Antigravity, Cursor, Windsurf, GitHub Copilot, Claude Code, `AGENTS.md`, Gemini CLI, and Cline / Roo Code—with live `--watch` mode (`startSyncWatch`).
-- **Security Audit Scanner & Skill Gate (`audit`, `add` & `doctor --security`)**: Scan `swarm.config.yaml`, `rules.md`, `skills/*.md`, standalone files (`--file`), and compiled IDE outputs (`--include-generated`) for Unicode stealth smuggling, prompt injections, command/credential exfiltration, obfuscated Base64 payloads, and secret leaks (always redacted with `***REDACTED***`), and automatically gate `swarm-forge add` unless `--allow-unsafe` is passed.
-- **Reverse-Import Existing Rules (`import`)**: Discover existing hand-written IDE rules across your repository, strip frontmatter/generated headers, deduplicate identical directives, auto-detect language/framework from manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`), and flag contradictions immediately.
-- **Token Budget Analyzer (`stats` & `doctor`)**: Estimate BPE-calibrated tokens per source file and compiled IDE target, render color-coded usage bars, and enforce `TokenBudgetConfigSchema` limits (`TOKEN_BUDGET_WARNING`, `TOKEN_BUDGET_EXCEEDED`).
-- **Unified Line Diffs (`diff`)**: Inspect exact `@@` hunks and insertion/deletion counts before writing changes, or gate CI scripts with `swarm-forge diff --exit-code`.
-- **Rule Conflict & Least-Privilege Doctor (`doctor`)**: Catch contradictory directives (tabs vs. spaces, quotes, semicolons, ESM vs. CommonJS, `any` policy, force-push rules, package managers), missing skill files, duplicate agent IDs, skill permission mismatches, over-privileged reviewer/auditor agents, sync drift, and security threats (`--security`).
-- **10 Conflict-Free Skills & 4 Stack Presets**: Bootstrap immediately with curated stack presets (`nextjs-fullstack`, `node-ts-cli`, `python-fastapi`, `go-microservice`) or search and install 10 security-audited skills locally or from remote URLs.
-- **Git Pre-Commit Hook Guard (`hook`)**: Install and manage marker-delimited `.git/hooks/pre-commit` hooks (`0o755`) that preserve existing custom hook scripts and run `swarm-forge doctor`.
-- **Wave-Based Swarm Planner (`swarm-plan`)**: Convert any task description into a structured multi-agent execution plan with Architect, Coder, Reviewer, and Tester waves, file ownership boundaries, verification gates, and a Mermaid DAG.
+- **Native MCP Stdio Server (`mcp`)**: Zero-dependency JSON-RPC 2.0 server (`2024-11-05`) exposing 6 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
+- **Self-Contained HTML Governance Report (`report`)**: Generate an offline, flat monochrome HTML dashboard covering token budgets, Agent × Permission × Skill matrix, redacted security findings with search/filters, and IDE sync drift.
+- **Deterministic Rule Optimizer (`optimize`)**: Deduplicate exact rules per section, normalize whitespace/CRLF, and trim safe filler prose while preserving YAML frontmatter and fenced code blocks verbatim—preview by default, idempotent.
+- **Security Audit Scanner & Skill Gate (`audit`, `add` & `doctor --security`)**: Scan `swarm.config.yaml`, `rules.md`, `skills/*.md`, standalone files (`--file`), and compiled IDE outputs (`--include-generated`) for Unicode stealth smuggling, prompt injections, command/credential exfiltration, obfuscated Base64 payloads, and secret leaks (always redacted with `***REDACTED***`).
+- **Reverse-Import Existing Rules (`import`)**: Discover hand-written IDE rules, strip frontmatter/generated headers, deduplicate identical directives, auto-detect language/framework from manifests, and flag contradictions.
+- **Token Budget Analyzer & Diffs (`stats` & `diff`)**: Estimate BPE-calibrated tokens per file and target, enforce budget limits, and inspect unified `@@` hunks before writing.
+- **Conflict Doctor & Auto-Fix (`doctor --fix`)**: Catch contradictory rules, missing skills, duplicate agent IDs, permission mismatches, sync drift, and security threats—and deterministically fix safe issues (`--fix`) without ever suppressing conflicts or security findings.
+- **10 Skills, 4 Presets, Pre-Commit Hook & Swarm Planner**: Bootstrap from stack presets, manage `.git/hooks/pre-commit`, enforce rules in CI via `action.yml`, and generate wave-based multi-agent plans with Mermaid DAGs.
 
 ---
 
@@ -101,20 +95,23 @@ Already have `.cursor/rules/*.mdc`, `CLAUDE.md`, `.windsurfrules`, or `AGENTS.md
 npx swarm-forge import --sync
 ```
 
-Inspect token budgets, preview diffs, scan for prompt-injection or secret-leak risks, check workspace health, install a Git pre-commit guard, and generate a swarm execution plan:
+Inspect token budgets, optimize rules, preview diffs, scan for prompt-injection or secret-leak risks, generate an HTML governance report, check workspace health, install a Git pre-commit guard, start the MCP server, or plan a swarm execution:
 
 ```bash
 npx swarm-forge stats
+npx swarm-forge optimize --apply --sync
 npx swarm-forge diff --stat
 npx swarm-forge audit --include-generated
-npx swarm-forge doctor --security
+npx swarm-forge doctor --security --fix
+npx swarm-forge report --out swarm-report.html
 npx swarm-forge hook install
+npx swarm-forge mcp --print-config
 npx swarm-forge swarm-plan "Build OAuth2 RBAC middleware with rate limiting" --format markdown
 ```
 
 ---
 
-## CLI Command Reference (12 Commands)
+## CLI Command Reference (15 Commands)
 
 ### 1. `swarm-forge init`
 
@@ -277,6 +274,7 @@ swarm-forge doctor [options]
 | `--json` | Emit structured JSON diagnostics, drift items, `tokens`, and optional `security` report |
 | `--strict` | Fail (`exit 1`) on warnings in addition to errors and sync drift |
 | `--security` | Run `auditWorkspaceSecurity` and fail (`exit 1`) on unsafe security findings |
+| `--fix` | Apply safe deterministic fixes before validating (deduplicate skill lists, add default permissions, re-sync drifted targets; never suppresses conflicts or security findings) |
 
 ---
 
@@ -327,6 +325,57 @@ swarm-forge swarm-plan <task> [options]
 | `-f, --format <markdown\|json>` | Output format (`markdown` with Mermaid diagram, or structured `json`) |
 | `-o, --out <path>` | Write the generated plan to a file path in addition to stdout |
 | `-d, --dir <path>` | Workspace directory containing optional `swarm.config.yaml` context |
+
+---
+
+### 13. `swarm-forge optimize`
+
+Deterministically tighten `rules.md` to reduce token usage while preserving YAML frontmatter and fenced code blocks verbatim. Normalizes CRLF, trims trailing whitespace, collapses blank lines, deduplicates exact rules within the same section, and strips safe filler prose. Preview by default and idempotent.
+
+```bash
+swarm-forge optimize [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `-d, --dir <path>` | Workspace root directory |
+| `--apply` | Write optimized `rules.md` back to disk |
+| `--dry-run` | Force preview mode without modifying files |
+| `--json` | Output structured JSON optimization report |
+| `--sync` | Re-sync IDE target files after applying optimizations |
+
+---
+
+### 14. `swarm-forge report`
+
+Generate a self-contained, offline, flat monochrome HTML governance report covering token budget bars, Agent × Permission × Skill matrix (flagging over-privileged reviewers), redacted security findings with search and severity filters, and IDE sync drift.
+
+```bash
+swarm-forge report [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `-d, --dir <path>` | Workspace root directory |
+| `-o, --out <path>` | Output HTML file path (defaults to `swarm-report.html`) |
+| `--include-generated` | Include compiled IDE target files in the security audit |
+| `--fail-on <severity>` | Exit `1` if findings meet threshold (`critical`, `high`, `medium`, `low`) |
+| `--title <title>` | Custom HTML report title |
+
+---
+
+### 15. `swarm-forge mcp`
+
+Start a zero-dependency native MCP server over newline-delimited JSON-RPC 2.0 stdio (`2024-11-05`). Exposes 6 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
+
+```bash
+swarm-forge mcp [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `-d, --dir <path>` | Workspace root directory |
+| `--print-config` | Print ready-to-paste MCP client JSON configuration and exit |
 
 ---
 
@@ -490,7 +539,7 @@ npm run validate:registry
 - [Contributing Guide](./CONTRIBUTING.md) — Local development, adapter contract, and PR checklist
 - [Pull Request Template](./.github/pull_request_template.md) — Verification gates for contributors
 - [Security Policy](./SECURITY.md) — Vulnerability disclosure process, `swarm-forge audit` scanner, and remote skill security gate
-- [Changelog](./CHANGELOG.md) — Release notes for `0.3.0`, `0.2.0`, and `0.1.0`
+- [Changelog](./CHANGELOG.md) — Release notes for `0.4.0`, `0.3.0`, `0.2.0`, and `0.1.0`
 - [Code of Conduct](./CODE_OF_CONDUCT.md) — Community standards
 
 ---
