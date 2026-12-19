@@ -7,6 +7,7 @@ import { registerAddCommand } from "./commands/add.js";
 import { registerAuditCommand } from "./commands/audit.js";
 import { registerDiffCommand } from "./commands/diff.js";
 import { registerDoctorCommand } from "./commands/doctor.js";
+import { registerExplainCommand } from "./commands/explain.js";
 import { registerHookCommand } from "./commands/hook.js";
 import { registerImportCommand } from "./commands/import.js";
 import { registerInitCommand } from "./commands/init.js";
@@ -41,9 +42,9 @@ function readPackageVersion(): string {
       current = parent;
     }
   } catch {
-    return "0.4.0";
+    return "0.5.0";
   }
-  return "0.4.0";
+  return "0.5.0";
 }
 
 export function createProgram(): Command {
@@ -60,6 +61,7 @@ export function createProgram(): Command {
   registerSyncCommand(program);
   registerImportCommand(program);
   registerStatsCommand(program);
+  registerExplainCommand(program);
   registerOptimizeCommand(program);
   registerDiffCommand(program);
   registerAuditCommand(program);

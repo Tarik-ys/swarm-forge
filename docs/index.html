@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="swarm-forge — Single source of truth for AI agent rules, skills, security audits, token budgets, MCP tools, and multi-agent swarm plans across 8 AI coding IDEs." />
+  <meta name="theme-color" content="#09090b" />
+  <title>swarm-forge — AI Agent Rules, Skills &amp; Context Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%2309090b' stroke='%2327272a' stroke-width='2'/%3E%3Cpath d='M9 11l6 5-6 5M17 21h6' stroke='%23f4f4f5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-subtle: #18181b;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 6px;
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 56px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 56px;
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .hero {
+      padding: 72px 0 64px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 14px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 650;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .hero-desc {
+      margin: 0 0 28px;
+      max-width: 680px;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .install-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .copy-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px 10px 14px;
+    }
+
+    .copy-box code {
+      font-size: 0.875rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .copy-prompt {
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      background-color: var(--surface-subtle);
+    }
+
+    .btn:focus-visible,
+    .file-input:focus-visible,
+    .chip:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      padding: 10px 16px;
+      font-size: 0.875rem;
+    }
+
+    .btn-primary:hover {
+      background-color: #e4e4e7;
+      border-color: #e4e4e7;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-lbl {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 0;
+      max-width: 680px;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+    }
+
+    /* Interactive Context Explorer */
+    .explorer-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .explorer-bar {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .explorer-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-prefix {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .file-input {
+      flex: 1 1 220px;
+      min-width: 0;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      padding: 8px 12px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chips-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .chip {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .chip[aria-pressed="true"] {
+      background-color: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+
+    .budget-strip {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .budget-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+    }
+
+    .budget-title {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .budget-numbers {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text);
+    }
+
+    .budget-savings {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      background-color: var(--surface);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background-color: var(--text);
+      width: 0%;
+    }
+
+    .budget-caption {
+      margin: 8px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .explorer-col {
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .explorer-col + .explorer-col {
+      border-left: 1px solid var(--border);
+    }
+
+    .col-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .item-tokens {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.3;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background-color: var(--surface);
+      white-space: nowrap;
+    }
+
+    .badge-ro {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .empty-note {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--bg);
+    }
+
+    .rule-box {
+      margin-bottom: 14px;
+    }
+
+    .skipped-note {
+      margin: 12px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* CLI Commands */
+    .cmd-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cmd-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .cmd-card h3 {
+      margin: 0 0 12px;
+      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cmd-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmd-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cmd-item:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .cmd-name {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .cmd-desc {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* IDE Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+      min-width: 640px;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background-color: var(--bg);
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    td.ide-name {
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    td code {
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    td.num {
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .hero {
+        padding: 48px 0 44px;
+      }
+
+      section {
+        padding: 44px 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .explorer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .explorer-col + .explorer-col {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .cmd-groups {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav {
+        height: auto;
+        min-height: 56px;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        gap: 8px 12px;
+      }
+
+      .nav-links {
+        gap: 14px;
+        font-size: 0.8125rem;
+      }
+
+      .copy-box {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .copy-box code {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container nav">
+      <a class="brand" href="#overview">
+        <span>swarm-forge</span>
+        <span class="brand-ver">v0.5.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#explorer">Explorer</a>
+        <a href="#commands">Commands</a>
+        <a href="https://github.com/Tarik-ys/swarm-forge" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" class="hero">
+      <div class="container">
+        <p class="hero-eyebrow">CLI · Zero-Config Sync · Context Governance</p>
+        <h1>One rule source for 8 AI coding IDEs.</h1>
+        <p class="hero-desc">
+          Author your project rules, skills, permissions, and token budgets once in <code>swarm.config.yaml</code>, then compile deterministic native configs for Antigravity, Cursor, Windsurf, Copilot, Claude Code, AGENTS.md, Gemini CLI, and Cline. Built-in security scanning, context inspection, HTML governance reports, and an MCP stdio server keep every agent least-privileged and drift-free.
+        </p>
+
+        <div class="install-row">
+          <div class="copy-box">
+            <code><span class="copy-prompt">$ </span><span id="install-cmd">npx swarm-forge init</span></code>
+            <button type="button" class="btn" id="copy-btn" aria-label="Copy install command">Copy</button>
+          </div>
+          <a class="btn btn-primary" href="#explorer">Try Context Explorer</a>
+        </div>
+
+        <div class="stats-grid" aria-label="Key metrics">
+          <div class="stat-card">
+            <div class="stat-val">16</div>
+            <div class="stat-lbl">CLI commands</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">8</div>
+            <div class="stat-lbl">IDE targets synced</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">10</div>
+            <div class="stat-lbl">Built-in skills</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">4</div>
+            <div class="stat-lbl">Stack presets</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Interactive Simulation</p>
+          <h2>File Context Explorer</h2>
+          <p class="section-desc">
+            Inspect which rule document, built-in registry skills, and agent roles apply to any file path — mirroring <code>swarm-forge explain &lt;file&gt;</code> with glob matching and estimated BPE token savings.
+          </p>
+        </div>
+
+        <div class="explorer-panel">
+          <div class="explorer-bar">
+            <div class="explorer-input-row">
+              <label for="file-path-input" class="cmd-prefix">swarm-forge explain</label>
+              <input
+                id="file-path-input"
+                class="file-input"
+                type="text"
+                value="src/api/auth.ts"
+                placeholder="Enter a relative file path (e.g. src/api/auth.ts)"
+                aria-label="Target file path"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <div class="chips-row" role="group" aria-label="Sample file paths">
+              <span class="chips-label">Samples:</span>
+              <button type="button" class="chip" data-path="src/api/auth.ts" aria-pressed="true">src/api/auth.ts</button>
+              <button type="button" class="chip" data-path="migrations/001_init.sql" aria-pressed="false">migrations/001_init.sql</button>
+              <button type="button" class="chip" data-path="tests/user.test.ts" aria-pressed="false">tests/user.test.ts</button>
+              <button type="button" class="chip" data-path="README.md" aria-pressed="false">README.md</button>
+              <button type="button" class="chip" data-path="src/components/Button.tsx" aria-pressed="false">src/components/Button.tsx</button>
+            </div>
+          </div>
+
+          <div class="budget-strip" aria-live="polite">
+            <div class="budget-meta">
+              <span class="budget-title">Active context tokens (matched / total workspace)</span>
+              <span>
+                <span class="budget-numbers" id="token-ratio">0 / 0 tok</span>
+                <span class="budget-savings" id="token-saved">0% saved</span>
+              </span>
+            </div>
+            <div class="meter-track" role="progressbar" aria-label="Matched token share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="token-meter-track">
+              <div class="meter-fill" id="token-meter-fill"></div>
+            </div>
+            <p class="budget-caption" id="budget-caption"></p>
+          </div>
+
+          <div class="explorer-grid">
+            <div class="explorer-col">
+              <div class="rule-box">
+                <h3 class="col-heading">
+                  <span>Matched Rule</span>
+                  <span id="rule-tokens-label">363 tok</span>
+                </h3>
+                <div class="item-row">
+                  <div class="item-top">
+                    <span class="item-name">rules.md</span>
+                    <span class="badge">always applied</span>
+                  </div>
+                  <div class="item-meta">
+                    <span>Base workspace rules (<code>nextjs-fullstack</code> preset sample)</span>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="col-heading">
+                <span>Matched Skills</span>
+                <span id="skills-count-label">0 / 10</span>
+              </h3>
+              <ul class="item-list" id="matched-skills-list"></ul>
+              <p class="skipped-note" id="skipped-skills-note"></p>
+            </div>
+
+            <div class="explorer-col">
+              <h3 class="col-heading">
+                <span>Matching Agents</span>
+                <span id="agents-count-label">0 / 4</span>
+              </h3>
+              <ul class="item-list" id="matched-agents-list"></ul>
+              <p class="skipped-note">
+                Sample agents model least-privilege roles: <code>reviewer</code> holds <code>read</code> only and never receives write/execute permissions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">CLI Reference</p>
+          <h2>16 Commands</h2>
+          <p class="section-desc">
+            Every workflow runs deterministically from a single Node.js 20+ CLI with machine-readable <code>--json</code> outputs where automation needs them.
+          </p>
+        </div>
+
+        <div class="cmd-groups">
+          <div class="cmd-card">
+            <h3><span>Setup &amp; Registry</span><span>6</span></h3>
+            <ul class="cmd-list">
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge init</code>
+                <span class="cmd-desc">Scaffold <code>swarm.config.yaml</code>, <code>rules.md</code>, skills, and IDE outputs from presets or prompts.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge sync</code>
+                <span class="cmd-desc">Compile canonical rules and skills into all configured IDE targets (supports <code>--check</code> and <code>--watch</code>).</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge import</code>
+                <span class="cmd-desc">Reverse-import existing IDE rule files, deduplicate directives, and detect contradictions.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge add [skill]</code>
+                <span class="cmd-desc">Install a built-in or remote skill after running the security audit gate.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge remove &lt;skill&gt;</code>
+                <span class="cmd-desc">Unregister a skill from config and agent roles, remove its file, and re-sync targets.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge search [query]</code>
+                <span class="cmd-desc">Filter built-in skills by keyword, <code>--tag</code>, or required <code>--permission</code>.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="cmd-card">
+            <h3><span>Inspect &amp; Optimize</span><span>5</span></h3>
+            <ul class="cmd-list">
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge explain &lt;file&gt;</code>
+                <span class="cmd-desc">Show matched rules, skills, agents, and estimated token savings for a specific file path.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge stats</code>
+                <span class="cmd-desc">Measure BPE-estimated token counts, bytes, lines, and budget bars per target.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge diff</code>
+                <span class="cmd-desc">Preview unified diffs between disk files and compiled IDE outputs (<code>--stat</code>, <code>--exit-code</code>).</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge optimize</code>
+                <span class="cmd-desc">Deduplicate rules and trim filler prose safely while preserving frontmatter and code blocks.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge report</code>
+                <span class="cmd-desc">Generate a self-contained static HTML governance report with permissions and security status.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="cmd-card">
+            <h3><span>Security &amp; CI</span><span>3</span></h3>
+            <ul class="cmd-list">
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge audit</code>
+                <span class="cmd-desc">Scan for Unicode stealth, prompt injection, exfiltration, obfuscated payloads, and leaked secrets.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge doctor</code>
+                <span class="cmd-desc">Validate schema, conflicts, least-privilege permissions, budgets, and drift (<code>--security</code>, <code>--fix</code>).</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge hook &lt;action&gt;</code>
+                <span class="cmd-desc">Install, inspect, or remove a marker-delimited <code>.git/hooks/pre-commit</code> guard.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="cmd-card">
+            <h3><span>Multi-Agent &amp; MCP</span><span>2</span></h3>
+            <ul class="cmd-list">
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge mcp</code>
+                <span class="cmd-desc">Run a native zero-dependency JSON-RPC 2.0 MCP server over stdio (6 tools, 3 resource types).</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge swarm-plan &lt;task&gt;</code>
+                <span class="cmd-desc">Generate wave-based multi-agent execution plans with ownership boundaries and Mermaid DAGs.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="targets">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">IDE Matrix</p>
+          <h2>8 Native IDE Outputs</h2>
+          <p class="section-desc">
+            Each adapter compiles deterministic files in the exact format expected by the target tool, with configurable per-target token budgets.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>IDE / Tool</th>
+                <th>Target ID</th>
+                <th>Output Path(s)</th>
+                <th>Default Limit</th>
+                <th>Skills Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="ide-name">Google Antigravity</td>
+                <td><code>antigravity</code></td>
+                <td><code>.antigravity/rules.md</code>, <code>.antigravity/skills/&lt;name&gt;/SKILL.md</code></td>
+                <td class="num">6,000</td>
+                <td>Native per-skill <code>SKILL.md</code></td>
+              </tr>
+              <tr>
+                <td class="ide-name">Cursor</td>
+                <td><code>cursor</code></td>
+                <td><code>.cursor/rules/project-rules.mdc</code>, <code>.cursor/rules/skill-&lt;name&gt;.mdc</code></td>
+                <td class="num">3,500</td>
+                <td>Dedicated <code>.mdc</code> with globs</td>
+              </tr>
+              <tr>
+                <td class="ide-name">Windsurf</td>
+                <td><code>windsurf</code></td>
+                <td><code>.windsurfrules</code></td>
+                <td class="num">4,000</td>
+                <td>Embedded roles &amp; skills guide</td>
+              </tr>
+              <tr>
+                <td class="ide-name">GitHub Copilot</td>
+                <td><code>copilot</code></td>
+                <td><code>.github/copilot-instructions.md</code></td>
+                <td class="num">4,000</td>
+                <td>Embedded roles &amp; skills guide</td>
+              </tr>
+              <tr>
+                <td class="ide-name">Claude Code</td>
+                <td><code>claude</code></td>
+                <td><code>CLAUDE.md</code></td>
+                <td class="num">5,000</td>
+                <td>Embedded roles &amp; skills guide</td>
+              </tr>
+              <tr>
+                <td class="ide-name">AGENTS.md</td>
+                <td><code>agents-md</code></td>
+                <td><code>AGENTS.md</code></td>
+                <td class="num">4,500</td>
+                <td>Open standard embedded guide</td>
+              </tr>
+              <tr>
+                <td class="ide-name">Gemini CLI</td>
+                <td><code>gemini</code></td>
+                <td><code>GEMINI.md</code></td>
+                <td class="num">5,000</td>
+                <td>Embedded roles &amp; skills guide</td>
+              </tr>
+              <tr>
+                <td class="ide-name">Cline / Roo Code</td>
+                <td><code>cline</code></td>
+                <td><code>.clinerules</code></td>
+                <td class="num">4,000</td>
+                <td>Embedded roles &amp; skills guide</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>MIT License &copy; 2026 swarm-forge contributors</span>
+      <div class="footer-links">
+        <a href="https://github.com/Tarik-ys/swarm-forge" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/Tarik-ys/swarm-forge/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">v0.5.0 Release</a>
+        <a href="https://github.com/Tarik-ys/swarm-forge/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var RULES_TOKENS = 363;
+
+      // Exact BPE-estimated token counts and frontmatter globs from registry/skills/*.md
+      var SKILLS = [
+        {
+          name: "security-auditor",
+          tokens: 1563,
+          permissions: ["read"],
+          appliesTo: ["**/*"]
+        },
+        {
+          name: "pr-reviewer",
+          tokens: 1286,
+          permissions: ["read"],
+          appliesTo: ["**/*"]
+        },
+        {
+          name: "api-designer",
+          tokens: 1343,
+          permissions: ["read", "write"],
+          appliesTo: ["src/**/*", "api/**/*", "**/*.openapi.*", "**/*.graphql"]
+        },
+        {
+          name: "a11y-auditor",
+          tokens: 1477,
+          permissions: ["read"],
+          appliesTo: ["src/**/*.tsx", "src/**/*.jsx", "src/**/*.vue", "src/**/*.svelte", "**/*.html", "**/*.css"]
+        },
+        {
+          name: "test-architect",
+          tokens: 1360,
+          permissions: ["read", "write", "execute"],
+          appliesTo: ["src/**/*", "tests/**/*", "**/*.test.*", "**/*.spec.*"]
+        },
+        {
+          name: "perf-optimizer",
+          tokens: 1292,
+          permissions: ["read", "write", "execute"],
+          appliesTo: ["src/**/*", "benchmarks/**/*"]
+        },
+        {
+          name: "refactoring-surgeon",
+          tokens: 1201,
+          permissions: ["read", "write", "execute"],
+          appliesTo: ["src/**/*", "lib/**/*", "app/**/*"]
+        },
+        {
+          name: "db-migration-guardian",
+          tokens: 1222,
+          permissions: ["read", "write"],
+          appliesTo: ["**/migrations/**/*", "**/prisma/**/*", "**/alembic/**/*", "**/*.sql", "**/db/**/*"]
+        },
+        {
+          name: "docs-maintainer",
+          tokens: 1230,
+          permissions: ["read", "write"],
+          appliesTo: ["**/*.md", "docs/**/*", "README.md", "CONTRIBUTING.md"]
+        },
+        {
+          name: "devops-ci-architect",
+          tokens: 1300,
+          permissions: ["read", "write"],
+          appliesTo: [".github/workflows/**/*", "**/Dockerfile*", "**/docker-compose*.yml", "**/*.yml", "**/*.yaml"]
+        }
+      ];
+
+      var AGENTS = [
+        {
+          id: "backend",
+          permissions: ["read", "write", "execute"],
+          skills: ["api-designer", "perf-optimizer", "refactoring-surgeon", "test-architect"]
+        },
+        {
+          id: "frontend",
+          permissions: ["read", "write", "execute"],
+          skills: ["a11y-auditor", "test-architect", "docs-maintainer"]
+        },
+        {
+          id: "data-platform",
+          permissions: ["read", "write"],
+          skills: ["db-migration-guardian", "devops-ci-architect"]
+        },
+        {
+          id: "reviewer",
+          permissions: ["read"],
+          skills: ["security-auditor", "pr-reviewer", "a11y-auditor"]
+        }
+      ];
+
+      var TOTAL_TOKENS = RULES_TOKENS;
+      for (var s = 0; s < SKILLS.length; s++) {
+        TOTAL_TOKENS += SKILLS[s].tokens;
+      }
+
+      function normalizeFilePath(raw) {
+        var normalized = String(raw || "").trim().replace(/\\/g, "/");
+        normalized = normalized.replace(/^(\.\/)+/, "");
+        normalized = normalized.replace(/^\/+/, "");
+        return normalized;
+      }
+
+      function globToRegex(pattern) {
+        var p = normalizeFilePath(pattern);
+        var regex = "^";
+        var i = 0;
+
+        while (i < p.length) {
+          var ch = p[i];
+          if (ch === "*") {
+            if (p[i + 1] === "*") {
+              if (p[i + 2] === "/") {
+                regex += "(?:.*/)?";
+                i += 3;
+              } else {
+                regex += ".*";
+                i += 2;
+              }
+            } else {
+              regex += "[^/]*";
+              i += 1;
+            }
+          } else if (ch === "?") {
+            regex += "[^/]";
+            i += 1;
+          } else if (/[.+^${}()|[\]\\]/.test(ch)) {
+            regex += "\\" + ch;
+            i += 1;
+          } else {
+            regex += ch;
+            i += 1;
+          }
+        }
+
+        regex += "$";
+        return new RegExp(regex);
+      }
+
+      function findMatchingPattern(filePath, patterns) {
+        for (var i = 0; i < patterns.length; i++) {
+          if (globToRegex(patterns[i]).test(filePath)) {
+            return patterns[i];
+          }
+        }
+        return null;
+      }
+
+      function isReadOnly(permissions) {
+        return permissions.length === 1 && permissions[0] === "read";
+      }
+
+      function formatNumber(n) {
+        return n.toLocaleString("en-US");
+      }
+
+      function createEl(tag, className, text) {
+        var el = document.createElement(tag);
+        if (className) {
+          el.className = className;
+        }
+        if (typeof text === "string") {
+          el.textContent = text;
+        }
+        return el;
+      }
+
+      var input = document.getElementById("file-path-input");
+      var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+      var tokenRatio = document.getElementById("token-ratio");
+      var tokenSaved = document.getElementById("token-saved");
+      var meterTrack = document.getElementById("token-meter-track");
+      var meterFill = document.getElementById("token-meter-fill");
+      var budgetCaption = document.getElementById("budget-caption");
+      var skillsCountLabel = document.getElementById("skills-count-label");
+      var matchedSkillsList = document.getElementById("matched-skills-list");
+      var skippedSkillsNote = document.getElementById("skipped-skills-note");
+      var agentsCountLabel = document.getElementById("agents-count-label");
+      var matchedAgentsList = document.getElementById("matched-agents-list");
+      var copyBtn = document.getElementById("copy-btn");
+      var installCmd = document.getElementById("install-cmd");
+
+      function render(rawPath) {
+        var filePath = normalizeFilePath(rawPath);
+
+        for (var c = 0; c < chips.length; c++) {
+          var isActive = normalizeFilePath(chips[c].getAttribute("data-path")) === filePath;
+          chips[c].setAttribute("aria-pressed", isActive ? "true" : "false");
+        }
+
+        var matchedSkills = [];
+        var matchedSkillNames = {};
+        var matchedTokens = RULES_TOKENS;
+
+        if (filePath.length > 0) {
+          for (var i = 0; i < SKILLS.length; i++) {
+            var skill = SKILLS[i];
+            var hitPattern = findMatchingPattern(filePath, skill.appliesTo);
+            if (hitPattern !== null) {
+              matchedSkills.push({ skill: skill, pattern: hitPattern });
+              matchedSkillNames[skill.name] = true;
+              matchedTokens += skill.tokens;
+            }
+          }
+        }
+
+        var savedTokens = TOTAL_TOKENS - matchedTokens;
+        var activePct = Math.round((matchedTokens / TOTAL_TOKENS) * 100);
+        var savedPct = 100 - activePct;
+
+        tokenRatio.textContent = formatNumber(matchedTokens) + " / " + formatNumber(TOTAL_TOKENS) + " tok";
+        tokenSaved.textContent = savedPct + "% saved (" + formatNumber(savedTokens) + " tok skipped)";
+        meterFill.style.width = activePct + "%";
+        meterTrack.setAttribute("aria-valuenow", String(activePct));
+
+        if (filePath.length === 0) {
+          budgetCaption.textContent = "Enter a file path above to evaluate matching skills and agents.";
+        } else {
+          budgetCaption.textContent =
+            "Evaluating \"" + filePath + "\" loads " + activePct + "% of total workspace context (" +
+            matchedSkills.length + " of " + SKILLS.length + " skills + rules.md).";
+        }
+
+        skillsCountLabel.textContent = matchedSkills.length + " / " + SKILLS.length;
+        matchedSkillsList.textContent = "";
+
+        if (matchedSkills.length === 0) {
+          matchedSkillsList.appendChild(
+            createEl("li", "empty-note", filePath.length === 0 ? "Waiting for a file path." : "No skills matched this path.")
+          );
+        } else {
+          for (var j = 0; j < matchedSkills.length; j++) {
+            var entry = matchedSkills[j];
+            var li = createEl("li", "item-row");
+            var top = createEl("div", "item-top");
+            top.appendChild(createEl("span", "item-name", entry.skill.name));
+            top.appendChild(createEl("span", "item-tokens", formatNumber(entry.skill.tokens) + " tok"));
+            li.appendChild(top);
+
+            var meta = createEl("div", "item-meta");
+            meta.appendChild(createEl("span", "badge", entry.pattern));
+            if (isReadOnly(entry.skill.permissions)) {
+              meta.appendChild(createEl("span", "badge badge-ro", "read-only"));
+            } else {
+              meta.appendChild(createEl("span", "badge", entry.skill.permissions.join(", ")));
+            }
+            li.appendChild(meta);
+            matchedSkillsList.appendChild(li);
+          }
+        }
+
+        var skippedCount = SKILLS.length - matchedSkills.length;
+        skippedSkillsNote.textContent =
+          skippedCount > 0
+            ? skippedCount + " non-matching skill" + (skippedCount === 1 ? "" : "s") + " omitted (" + formatNumber(savedTokens) + " tokens saved)."
+            : "All built-in skills matched this path.";
+
+        var matchedAgents = [];
+        for (var a = 0; a < AGENTS.length; a++) {
+          var agent = AGENTS[a];
+          var overlapping = [];
+          for (var k = 0; k < agent.skills.length; k++) {
+            if (matchedSkillNames[agent.skills[k]]) {
+              overlapping.push(agent.skills[k]);
+            }
+          }
+          if (overlapping.length > 0) {
+            matchedAgents.push({ agent: agent, overlapping: overlapping });
+          }
+        }
+
+        agentsCountLabel.textContent = matchedAgents.length + " / " + AGENTS.length;
+        matchedAgentsList.textContent = "";
+
+        if (matchedAgents.length === 0) {
+          matchedAgentsList.appendChild(
+            createEl("li", "empty-note", "No agents assigned to skills matching this path.")
+          );
+        } else {
+          for (var m = 0; m < matchedAgents.length; m++) {
+            var ag = matchedAgents[m];
+            var ali = createEl("li", "item-row");
+            var atop = createEl("div", "item-top");
+            atop.appendChild(createEl("span", "item-name", ag.agent.id));
+            if (isReadOnly(ag.agent.permissions)) {
+              atop.appendChild(createEl("span", "badge badge-ro", "read-only"));
+            } else {
+              atop.appendChild(createEl("span", "badge", ag.agent.permissions.join(", ")));
+            }
+            ali.appendChild(atop);
+
+            var ameta = createEl("div", "item-meta");
+            ameta.appendChild(createEl("span", "", "via " + ag.overlapping.join(", ")));
+            ali.appendChild(ameta);
+            matchedAgentsList.appendChild(ali);
+          }
+        }
+      }
+
+      input.addEventListener("input", function () {
+        render(input.value);
+      });
+
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].addEventListener("click", function (ev) {
+          var nextPath = ev.currentTarget.getAttribute("data-path") || "";
+          input.value = nextPath;
+          render(nextPath);
+        });
+      }
+
+      var copyTimer = null;
+      copyBtn.addEventListener("click", function () {
+        var text = installCmd.textContent || "npx swarm-forge init";
+        function markCopied() {
+          copyBtn.textContent = "Copied";
+          if (copyTimer) {
+            window.clearTimeout(copyTimer);
+          }
+          copyTimer = window.setTimeout(function () {
+            copyBtn.textContent = "Copy";
+          }, 1600);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            markCopied();
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "absolute";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+          } catch (_err) {
+            // Ignore clipboard fallback errors in restricted environments.
+          }
+          document.body.removeChild(ta);
+          markCopied();
+        }
+      });
+
+      render(input.value);
+    })();
+  </script>
+</body>
+</html>

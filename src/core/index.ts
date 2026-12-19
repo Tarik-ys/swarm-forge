@@ -1,4 +1,5 @@
 export * from "./diff.js";
+export * from "./explain.js";
 export * from "./importer.js";
 export * from "./mcp.js";
 export * from "./optimizer.js";
