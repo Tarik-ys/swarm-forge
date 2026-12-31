@@ -1,0 +1,32 @@
+{
+  "id": "nextjs-fullstack",
+  "name": "Next.js Full-Stack",
+  "description": "Production full-stack Next.js and TypeScript workspace preset with security, accessibility, API contracts, and testing guardrails.",
+  "language": "TypeScript",
+  "framework": "Next.js",
+  "targets": [
+    "antigravity",
+    "cursor",
+    "copilot",
+    "claude",
+    "agents-md"
+  ],
+  "skills": [
+    "security-auditor",
+    "a11y-auditor",
+    "api-designer",
+    "test-architect"
+  ],
+  "rulesBody": "## Architecture & Rendering Boundaries\n\n- Keep Server Components as the default and mark interactive leaf components explicitly with `\"use client\"` only when browser APIs, state, or event handlers are required.\n- Never pass secret environment variables, database clients, or unredacted server records across the Server-to-Client serialization boundary.\n- Validate every Route Handler and Server Action input with runtime schemas before invoking domain services or persistence layers.\n\n## Security, API & Accessibility Standards\n\n- Enforce authentication and object-level authorization inside every Route Handler and Server Action rather than relying solely on middleware or UI hiding.\n- Return consistent structured JSON error payloads with accurate HTTP status codes without leaking internal stack traces.\n- Build interactive UI with semantic HTML controls, keyboard operability, visible focus indicators, and WCAG 2.2 AA contrast.\n\n## Quality & Multi-Agent Verification\n\n- Back critical server logic, API boundaries, and interactive flows with deterministic unit and integration tests.\n- Respect assigned file ownership boundaries and re-run `swarm-forge sync` and `swarm-forge doctor` after updating shared rules or skills.\n",
+  "tags": [
+    "nextjs",
+    "typescript",
+    "react",
+    "fullstack",
+    "web"
+  ],
+  "budget": {
+    "maxTokensPerTarget": 10000,
+    "warnThresholdPercent": 80
+  }
+}

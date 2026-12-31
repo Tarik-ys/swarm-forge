@@ -738,7 +738,7 @@
     <div class="container nav">
       <a class="brand" href="#overview">
         <span>swarm-forge</span>
-        <span class="brand-ver">v0.6.0</span>
+        <span class="brand-ver">v1.0.0</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#overview">Overview</a>
@@ -760,7 +760,7 @@
 
         <div class="install-row">
           <div class="copy-box">
-            <code><span class="copy-prompt">$ </span><span id="install-cmd">npx swarm-forge init</span></code>
+            <code><span class="copy-prompt">$ </span><span id="install-cmd">pip install git+https://github.com/Tarik-ys/swarm-forge.git</span></code>
             <button type="button" class="btn" id="copy-btn" aria-label="Copy install command">Copy</button>
           </div>
           <a class="btn btn-primary" href="#explorer">Try Context Explorer</a>
@@ -1077,7 +1077,7 @@
       <span>MIT License &copy; 2026 swarm-forge contributors</span>
       <div class="footer-links">
         <a href="https://github.com/Tarik-ys/swarm-forge" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a href="https://github.com/Tarik-ys/swarm-forge/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">v0.6.0 Release</a>
+        <a href="https://github.com/Tarik-ys/swarm-forge/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">v1.0.0 Release</a>
         <a href="https://github.com/Tarik-ys/swarm-forge/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
       </div>
     </div>
@@ -1398,7 +1398,7 @@
 
       var copyTimer = null;
       copyBtn.addEventListener("click", function () {
-        var text = installCmd.textContent || "npx swarm-forge init";
+        var text = installCmd.textContent || "pip install git+https://github.com/Tarik-ys/swarm-forge.git";
         function markCopied() {
           copyBtn.textContent = "Copied";
           if (copyTimer) {

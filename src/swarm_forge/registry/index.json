@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-14",
+  "skills": [
+    {
+      "name": "security-auditor",
+      "version": "1.0.0",
+      "description": "Performs read-only application security audits covering OWASP Top 10 risks, authentication, secrets hygiene, and dependency safety.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "security",
+        "owasp",
+        "audit",
+        "appsec",
+        "vulnerabilities"
+      ],
+      "file": "skills/security-auditor.md",
+      "permissions": [
+        "read"
+      ]
+    },
+    {
+      "name": "test-architect",
+      "version": "1.0.0",
+      "description": "Designs and implements deterministic unit, integration, and end-to-end test suites with comprehensive edge-case coverage.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "testing",
+        "quality",
+        "tdd",
+        "integration",
+        "coverage"
+      ],
+      "file": "skills/test-architect.md",
+      "permissions": [
+        "read",
+        "write",
+        "execute"
+      ]
+    },
+    {
+      "name": "api-designer",
+      "version": "1.0.0",
+      "description": "Designs consistent, backwards-compatible HTTP, RPC, and programmatic interface contracts with strict validation and error semantics.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "api",
+        "contracts",
+        "schema",
+        "rest",
+        "interfaces"
+      ],
+      "file": "skills/api-designer.md",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "name": "perf-optimizer",
+      "version": "1.0.0",
+      "description": "Profiles runtime hotspots and eliminates algorithmic, I/O, memory, and bundle bottlenecks using measurement-driven optimization.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "performance",
+        "profiling",
+        "optimization",
+        "benchmarks",
+        "latency"
+      ],
+      "file": "skills/perf-optimizer.md",
+      "permissions": [
+        "read",
+        "write",
+        "execute"
+      ]
+    },
+    {
+      "name": "pr-reviewer",
+      "version": "1.0.0",
+      "description": "Conducts thorough read-only code and pull request reviews focused on correctness, edge cases, maintainability, and test adequacy.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "code-review",
+        "pull-request",
+        "quality",
+        "correctness",
+        "maintainability"
+      ],
+      "file": "skills/pr-reviewer.md",
+      "permissions": [
+        "read"
+      ]
+    },
+    {
+      "name": "docs-maintainer",
+      "version": "1.0.0",
+      "description": "Authors and synchronizes accurate technical documentation, READMEs, CLI references, and architecture guides with implemented code.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "documentation",
+        "readme",
+        "guides",
+        "reference",
+        "markdown"
+      ],
+      "file": "skills/docs-maintainer.md",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "name": "db-migration-guardian",
+      "version": "1.0.0",
+      "description": "Designs zero-downtime database schema migrations with safe rollbacks, lock awareness, backfill strategies, and index hygiene.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "database",
+        "migrations",
+        "sql",
+        "schema",
+        "zero-downtime"
+      ],
+      "file": "skills/db-migration-guardian.md",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "name": "a11y-auditor",
+      "version": "1.0.0",
+      "description": "Performs read-only WCAG 2.2 AA accessibility audits covering semantic HTML, keyboard navigation, ARIA correctness, and color contrast.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "accessibility",
+        "a11y",
+        "wcag",
+        "aria",
+        "frontend"
+      ],
+      "file": "skills/a11y-auditor.md",
+      "permissions": [
+        "read"
+      ]
+    },
+    {
+      "name": "devops-ci-architect",
+      "version": "1.0.0",
+      "description": "Architects deterministic CI/CD pipelines, multi-stage containers, least-privilege workflows, and reproducible release automation.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "devops",
+        "ci-cd",
+        "containers",
+        "automation",
+        "release"
+      ],
+      "file": "skills/devops-ci-architect.md",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    },
+    {
+      "name": "refactoring-surgeon",
+      "version": "1.0.0",
+      "description": "Executes behavior-preserving structural refactors in small verified steps to reduce complexity, coupling, and technical debt.",
+      "author": "swarm-forge-team",
+      "tags": [
+        "refactoring",
+        "architecture",
+        "clean-code",
+        "maintainability",
+        "tech-debt"
+      ],
+      "file": "skills/refactoring-surgeon.md",
+      "permissions": [
+        "read",
+        "write",
+        "execute"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "nextjs-fullstack",
+      "name": "Next.js Full-Stack",
+      "description": "Production full-stack Next.js and TypeScript workspace preset with security, accessibility, API contracts, and testing guardrails.",
+      "language": "TypeScript",
+      "framework": "Next.js",
+      "file": "presets/nextjs-fullstack.json",
+      "skills": [
+        "security-auditor",
+        "a11y-auditor",
+        "api-designer",
+        "test-architect"
+      ]
+    },
+    {
+      "id": "node-ts-cli",
+      "name": "Node.js TypeScript CLI",
+      "description": "Command-line tool preset for Node.js and TypeScript focusing on deterministic execution, typed schemas, PR quality, and docs.",
+      "language": "TypeScript",
+      "framework": "Node.js CLI",
+      "file": "presets/node-ts-cli.json",
+      "skills": [
+        "test-architect",
+        "pr-reviewer",
+        "docs-maintainer",
+        "security-auditor"
+      ]
+    },
+    {
+      "id": "python-fastapi",
+      "name": "Python FastAPI Service",
+      "description": "Backend API preset for Python and FastAPI featuring strict Pydantic contracts, safe database migrations, security, and testing.",
+      "language": "Python",
+      "framework": "FastAPI",
+      "file": "presets/python-fastapi.json",
+      "skills": [
+        "api-designer",
+        "security-auditor",
+        "db-migration-guardian",
+        "test-architect"
+      ]
+    },
+    {
+      "id": "go-microservice",
+      "name": "Go Microservice",
+      "description": "High-throughput Go microservice preset emphasizing context propagation, profiling, CI/CD container hygiene, security, and testing.",
+      "language": "Go",
+      "framework": "Microservice",
+      "file": "presets/go-microservice.json",
+      "skills": [
+        "perf-optimizer",
+        "security-auditor",
+        "devops-ci-architect",
+        "test-architect"
+      ]
+    }
+  ]
+}

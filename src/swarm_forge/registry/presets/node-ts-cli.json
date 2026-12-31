@@ -1,0 +1,32 @@
+{
+  "id": "node-ts-cli",
+  "name": "Node.js TypeScript CLI",
+  "description": "Command-line tool preset for Node.js and TypeScript focusing on deterministic execution, typed schemas, PR quality, and docs.",
+  "language": "TypeScript",
+  "framework": "Node.js CLI",
+  "targets": [
+    "antigravity",
+    "cursor",
+    "windsurf",
+    "copilot",
+    "claude"
+  ],
+  "skills": [
+    "test-architect",
+    "pr-reviewer",
+    "docs-maintainer",
+    "security-auditor"
+  ],
+  "rulesBody": "## CLI Design & Execution Contracts\n\n- Validate all CLI flags, positional arguments, and configuration files against explicit runtime schemas with actionable error messages.\n- Keep command outputs deterministic, support non-interactive CI execution flags, and return consistent zero vs non-zero exit codes.\n- Ensure machine-readable `--json` outputs remain strictly valid JSON on stdout with human diagnostics directed cleanly.\n\n## Filesystem Safety & Code Hygiene\n\n- Canonicalize and validate user-supplied paths (`--dir`, `--out`, config targets) before reading or writing files to prevent path traversal.\n- Handle asynchronous rejections and filesystem errors explicitly with contextual diagnostics rather than silent failures.\n- Keep library exports typed, modular, and decoupled from CLI prompt formatting so programmatic callers stay clean.\n\n## Testing, Documentation & Coordination\n\n- Test CLI workflows end-to-end in isolated temporary directories and clean up all temporary artifacts reliably.\n- Keep README references, command flags, and examples synchronized with implemented CLI definitions.\n",
+  "tags": [
+    "nodejs",
+    "typescript",
+    "cli",
+    "developer-tools",
+    "automation"
+  ],
+  "budget": {
+    "maxTokensPerTarget": 10000,
+    "warnThresholdPercent": 80
+  }
+}

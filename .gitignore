@@ -1,4 +1,26 @@
-node_modules
-dist
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS / Editor
 .DS_Store
-coverage
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Generated reports
+swarm-forge-report.html
