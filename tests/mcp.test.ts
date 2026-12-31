@@ -11,6 +11,7 @@ import {
   SwarmMcpServer,
   startMcpStdioServer,
 } from "../src/core/mcp.js";
+import { createFixtureWorkspace } from "./fixture.js";
 
 const tempDirs: string[] = [];
 
@@ -192,7 +193,7 @@ describe("SwarmMcpServer protocol methods", () => {
     expect(invalidParams?.error?.code).toBe(-32602);
   });
 
-  it("exposes all 6 MCP tools with valid JSON Schema definitions", async () => {
+  it("exposes all 8 MCP tools with valid JSON Schema definitions", async () => {
     const rootDir = createTempDir();
     const server = new SwarmMcpServer({ rootDir });
 
@@ -211,6 +212,8 @@ describe("SwarmMcpServer protocol methods", () => {
       "check_conflicts",
       "get_token_budget",
       "plan_swarm_task",
+      "explain_file",
+      "analyze_graph",
     ]);
 
     for (const tool of tools) {
@@ -617,5 +620,61 @@ describe("startMcpStdioServer framing & CLI --print-config", () => {
       "--dir",
       path.resolve(rootDir),
     ]);
+  });
+});
+
+describe("SwarmMcpServer governance tools (v0.6.0)", () => {
+  async function call(rootDir: string, name: string, args: Record<string, unknown>) {
+    const server = new SwarmMcpServer({ rootDir });
+    return parseToolText(
+      await server.handleMessage({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    );
+  }
+
+  it("explain_file returns matched skills and tokens", async () => {
+    const fx = createFixtureWorkspace("swarm-forge-mcp-fx-");
+    tempDirs.push(fx.dir);
+    const { text, isError } = await call(fx.dir, "explain_file", { filePath: "src/app.ts" });
+    expect(isError).toBeUndefined();
+    const parsed = JSON.parse(text);
+    expect(parsed.filePath).toBe("src/app.ts");
+    expect(parsed.matchedSkillCount).toBe(5);
+    expect(parsed.matchedTokens).toBeGreaterThan(0);
+  });
+
+  it("explain_file validates filePath and workspace", async () => {
+    const empty = createTempDir();
+    expect((await call(empty, "explain_file", { filePath: "a.ts" })).isError).toBe(true);
+    expect((await call(empty, "explain_file", {})).isError).toBe(true);
+  });
+
+  it("analyze_graph returns summary, orphans, and overloaded agents", async () => {
+    const fx = createFixtureWorkspace("swarm-forge-mcp-fx-");
+    tempDirs.push(fx.dir);
+    const { text } = await call(fx.dir, "analyze_graph", {});
+    const parsed = JSON.parse(text);
+    expect(parsed.orphanSkills).toEqual(["s-orphan"]);
+    expect(parsed.overloadedAgents[0].id).toBe("builder");
+    expect(parsed.nodes).toBeUndefined();
+  });
+
+  it("analyze_graph can include nodes and edges", async () => {
+    const fx = createFixtureWorkspace("swarm-forge-mcp-fx-");
+    tempDirs.push(fx.dir);
+    const parsed = JSON.parse((await call(fx.dir, "analyze_graph", { includeGraph: true })).text);
+    expect(parsed.nodes).toHaveLength(parsed.summary.nodeCount);
+    expect(parsed.edges).toHaveLength(parsed.summary.edgeCount);
+  });
+
+  it("analyze_graph rejects bad params and missing workspace", async () => {
+    expect((await call(createTempDir(), "analyze_graph", {})).isError).toBe(true);
+    const fx = createFixtureWorkspace("swarm-forge-mcp-fx-");
+    tempDirs.push(fx.dir);
+    expect((await call(fx.dir, "analyze_graph", { includeGraph: "yes" })).isError).toBe(true);
   });
 });

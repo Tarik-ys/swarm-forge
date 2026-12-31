@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
+### Added
+
+- **Cross-IDE Migration & Parity Matrix (`src/core/migrate.ts`, `swarm-forge migrate --from <ide> --to <ide> [--dir] [--apply] [--json]`):** per-IDE capability profiles (glob scoping, frontmatter, single/multi-file, skill isolation), fidelity score (0-100), lossy-conversion report, file/char/token deltas measured from real adapter output, actionable steps, and `--apply` safe writes that never overwrite hand-written files.
+- **Dependency Graph (`src/core/graph.ts`, `swarm-forge graph [--format mermaid|dot|json] [--dir]`):** maps rules, skills, agents, and IDE targets; detects orphan skills, missing skills, and overloaded agents (>4 skills or all 5 permissions); exports Mermaid `flowchart`, Graphviz DOT, or JSON.
+- **MCP tools 6 -> 8:** `explain_file` (reuses `explainFileContext`) and `analyze_graph` (reuses `buildDependencyGraph`).
+- Tests: `tests/migrate.test.ts` (full 8x8 IDE matrix), `tests/graph.test.ts`, expanded `tests/mcp.test.ts`, shared `tests/fixture.ts`.
+
+### Changed
+
+- 18 total CLI commands; package and fallback version bumped to `0.6.0`; `package-lock.json` version synced.
+## [0.6.0] - 2026-12-31
+
+### Added
+
+- **Cross-IDE Migration & Parity Matrix (`src/core/migrate.ts`, `swarm-forge migrate --from <ide> --to <ide> [--dir] [--apply] [--json]`):** per-IDE capability profiles (glob scoping, frontmatter, single/multi-file, skill isolation), fidelity score (0-100), lossy-conversion report, file/char/token deltas measured from real adapter output, actionable steps, and `--apply` safe writes that never overwrite hand-written files.
+- **Dependency Graph (`src/core/graph.ts`, `swarm-forge graph [--format mermaid|dot|json] [--dir]`):** maps rules, skills, agents, and IDE targets; detects orphan skills, missing skills, and overloaded agents (>4 skills or all 5 permissions); exports Mermaid `flowchart`, Graphviz DOT, or JSON.
+- **MCP tools 6 -> 8:** `explain_file` (reuses `explainFileContext`) and `analyze_graph` (reuses `buildDependencyGraph`).
+- Tests: `tests/migrate.test.ts` (full 8x8 IDE matrix), `tests/graph.test.ts`, expanded `tests/mcp.test.ts`, shared `tests/fixture.ts`.
+
+### Changed
+
+- 18 total CLI commands; package and fallback version bumped to `0.6.0`; `package-lock.json` version synced.
 ## [0.5.0] - 2026-12-19
 
 ### Added

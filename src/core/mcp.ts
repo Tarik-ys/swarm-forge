@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { formatSwarmPlanMarkdown, generateSwarmPlan } from "../cli/planner.js";
 import { loadLocalSkill, searchLocalSkills } from "../cli/utils/registry.js";
+import { explainFileContext } from "./explain.js";
+import { buildDependencyGraph } from "./graph.js";
 import { type LoadedWorkspace, loadWorkspace } from "./parser.js";
 import { IDE_TARGETS, type IdeTarget, type SwarmConfig, parseSwarmConfig } from "./schema.js";
 import {
@@ -189,6 +191,38 @@ const MCP_TOOLS: McpToolDefinition[] = [
         },
       },
       required: ["task"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "explain_file",
+    description:
+      "Explain which rule, skills, agents, permissions, and tokens apply to a specific file path in the workspace.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        filePath: {
+          type: "string",
+          minLength: 1,
+          description: "File path (relative to the workspace root) to explain.",
+        },
+      },
+      required: ["filePath"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "analyze_graph",
+    description:
+      "Summarize the rule/skill/agent/IDE-target dependency graph, including orphan skills and overloaded agents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        includeGraph: {
+          type: "boolean",
+          description: "Also return full nodes and edges (default: false).",
+        },
+      },
       additionalProperties: false,
     },
   },
@@ -489,6 +523,10 @@ export class SwarmMcpServer {
           return await this.callGetTokenBudget(args);
         case "plan_swarm_task":
           return await this.callPlanSwarmTask(args);
+        case "explain_file":
+          return await this.callExplainFile(args);
+        case "analyze_graph":
+          return await this.callAnalyzeGraph(args);
         default:
           throw new RpcRequestError(JSON_RPC_INVALID_PARAMS, `Unknown tool: ${name}`);
       }
@@ -661,6 +699,35 @@ export class SwarmMcpServer {
     );
 
     return toolJsonResult(report);
+  }
+
+  private async callExplainFile(args: Record<string, unknown>): Promise<McpToolCallResult> {
+    if (typeof args.filePath !== "string" || args.filePath.trim().length === 0) {
+      return toolTextResult("Parameter 'filePath' must be a non-empty string.", true);
+    }
+    const workspace = await this.tryLoadWorkspace();
+    if (!workspace) {
+      return toolTextResult("No swarm.config.yaml found in the workspace root.", true);
+    }
+    return toolJsonResult(explainFileContext(workspace, args.filePath));
+  }
+
+  private async callAnalyzeGraph(args: Record<string, unknown>): Promise<McpToolCallResult> {
+    if (args.includeGraph !== undefined && typeof args.includeGraph !== "boolean") {
+      return toolTextResult("Parameter 'includeGraph' must be a boolean.", true);
+    }
+    const workspace = await this.tryLoadWorkspace();
+    if (!workspace) {
+      return toolTextResult("No swarm.config.yaml found in the workspace root.", true);
+    }
+    const graph = buildDependencyGraph(workspace);
+    return toolJsonResult({
+      summary: graph.summary,
+      orphanSkills: graph.orphanSkills,
+      missingSkills: graph.missingSkills,
+      overloadedAgents: graph.overloadedAgents,
+      ...(args.includeGraph === true ? { nodes: graph.nodes, edges: graph.edges } : {}),
+    });
   }
 
   private async callPlanSwarmTask(args: Record<string, unknown>): Promise<McpToolCallResult> {

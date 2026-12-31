@@ -16,7 +16,7 @@ Modern engineering teams collaborate across **Google Antigravity**, **Cursor**, 
 
 - **Write Once, Sync Across 8 IDEs**: Compile `rules.md` + `skills/` into deterministic native files for Google Antigravity, Cursor, Windsurf, GitHub Copilot, Claude Code, `AGENTS.md`, Gemini CLI, and Cline / Roo Code—with live `--watch` mode (`startSyncWatch`).
 - **Per-File Context Inspector (`explain`)**: Check exactly which rule, skills, agents, permissions (`[READ-ONLY]` badges), and estimated BPE tokens apply to any file path—and how many tokens are saved by glob scoping.
-- **Native MCP Stdio Server (`mcp`)**: Zero-dependency JSON-RPC 2.0 server (`2024-11-05`) exposing 6 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
+- **Native MCP Stdio Server (`mcp`)**: Zero-dependency JSON-RPC 2.0 server (`2024-11-05`) exposing 8 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`, `explain_file`, `analyze_graph`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
 - **Self-Contained HTML Governance Report (`report`)**: Generate an offline, flat monochrome HTML dashboard covering token budgets, Agent × Permission × Skill matrix, redacted security findings with search/filters, and IDE sync drift.
 - **Deterministic Rule Optimizer (`optimize`)**: Deduplicate exact rules per section, normalize whitespace/CRLF, and trim safe filler prose while preserving YAML frontmatter and fenced code blocks verbatim—preview by default, idempotent.
 - **Security Audit Scanner & Skill Gate (`audit`, `add` & `doctor --security`)**: Scan `swarm.config.yaml`, `rules.md`, `skills/*.md`, standalone files (`--file`), and compiled IDE outputs (`--include-generated`) for Unicode stealth smuggling, prompt injections, command/credential exfiltration, obfuscated Base64 payloads, and secret leaks (always redacted with `***REDACTED***`).
@@ -115,7 +115,7 @@ npx swarm-forge swarm-plan "Build OAuth2 RBAC middleware with rate limiting" --f
 
 ---
 
-## CLI Command Reference (16 Commands)
+## CLI Command Reference (18 Commands)
 
 ### 1. `swarm-forge init`
 
@@ -370,7 +370,7 @@ swarm-forge report [options]
 
 ### 15. `swarm-forge mcp`
 
-Start a zero-dependency native MCP server over newline-delimited JSON-RPC 2.0 stdio (`2024-11-05`). Exposes 6 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
+Start a zero-dependency native MCP server over newline-delimited JSON-RPC 2.0 stdio (`2024-11-05`). Exposes 8 tools (`list_skills`, `load_skill`, `audit_security`, `check_conflicts`, `get_token_budget`, `plan_swarm_task`, `explain_file`, `analyze_graph`) and resources (`swarm://config`, `swarm://rules`, `swarm://skills/<name>`).
 
 ```bash
 swarm-forge mcp [options]
@@ -396,6 +396,34 @@ swarm-forge explain <file-path> [options]
 | `-d, --dir <path>` | Workspace root directory |
 | `-a, --all` | Show unmatched skills and agents as well |
 | `--json` | Output the full `ExplainResult` structure as JSON |
+
+---
+
+### 17. `swarm-forge migrate`
+
+Analyze feature fidelity and lossy conversions when moving rules between any two of the 8 supported IDEs (glob scoping, frontmatter, single- vs multi-file layout, skill isolation, token/character delta). `--apply` compiles the target IDE files and never overwrites hand-written files (those without the swarm-forge header).
+
+```bash
+swarm-forge migrate --from <ide> --to <ide> [options]
+```
+
+| Flag | Description |
+| :--- | :--- |
+| `--from <ide>` | Source IDE target (required) |
+| `--to <ide>` | Destination IDE target (required) |
+| `-d, --dir <path>` | Workspace root directory |
+| `--apply` | Write the target IDE files (safe writes) |
+| `--json` | Machine-readable plan with fidelity score, lossy list, deltas, and steps |
+
+---
+
+### 18. `swarm-forge graph`
+
+Map rules, skills, agents, and IDE targets as a dependency graph. Detects orphan skills (not assigned to any agent), skills referenced but missing on disk, and overloaded agents (more than 4 skills or all 5 permissions).
+
+```bash
+swarm-forge graph [--format mermaid|dot|json] [--dir <path>]
+```
 
 ---
 
@@ -559,7 +587,7 @@ npm run validate:registry
 - [Contributing Guide](./CONTRIBUTING.md) — Local development, adapter contract, and PR checklist
 - [Pull Request Template](./.github/pull_request_template.md) — Verification gates for contributors
 - [Security Policy](./SECURITY.md) — Vulnerability disclosure process, `swarm-forge audit` scanner, and remote skill security gate
-- [Changelog](./CHANGELOG.md) — Release notes for `0.5.0`, `0.4.0`, `0.3.0`, `0.2.0`, and `0.1.0`
+- [Changelog](./CHANGELOG.md) — Release notes for `0.6.0`, `0.5.0`, `0.4.0`, `0.3.0`, `0.2.0`, and `0.1.0`
 - [Code of Conduct](./CODE_OF_CONDUCT.md) — Community standards
 
 ---

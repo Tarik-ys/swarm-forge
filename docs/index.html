@@ -738,7 +738,7 @@
     <div class="container nav">
       <a class="brand" href="#overview">
         <span>swarm-forge</span>
-        <span class="brand-ver">v0.5.0</span>
+        <span class="brand-ver">v0.6.0</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#overview">Overview</a>
@@ -881,7 +881,7 @@
       <div class="container">
         <div class="section-head">
           <p class="section-kicker">CLI Reference</p>
-          <h2>16 Commands</h2>
+          <h2>18 Commands</h2>
           <p class="section-desc">
             Every workflow runs deterministically from a single Node.js 20+ CLI with machine-readable <code>--json</code> outputs where automation needs them.
           </p>
@@ -963,15 +963,23 @@
           </div>
 
           <div class="cmd-card">
-            <h3><span>Multi-Agent &amp; MCP</span><span>2</span></h3>
+            <h3><span>Multi-Agent &amp; MCP</span><span>4</span></h3>
             <ul class="cmd-list">
               <li class="cmd-item">
                 <code class="cmd-name">swarm-forge mcp</code>
-                <span class="cmd-desc">Run a native zero-dependency JSON-RPC 2.0 MCP server over stdio (6 tools, 3 resource types).</span>
+                <span class="cmd-desc">Run a native zero-dependency JSON-RPC 2.0 MCP server over stdio (8 tools, 3 resource types).</span>
               </li>
               <li class="cmd-item">
                 <code class="cmd-name">swarm-forge swarm-plan &lt;task&gt;</code>
                 <span class="cmd-desc">Generate wave-based multi-agent execution plans with ownership boundaries and Mermaid DAGs.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge migrate --from &lt;ide&gt; --to &lt;ide&gt;</code>
+                <span class="cmd-desc">Score migration fidelity between any two IDE targets, list lossy conversions, and compile the target with --apply.</span>
+              </li>
+              <li class="cmd-item">
+                <code class="cmd-name">swarm-forge graph</code>
+                <span class="cmd-desc">Export the rule/skill/agent/IDE dependency graph as Mermaid, DOT, or JSON and flag orphan skills and overloaded agents.</span>
               </li>
             </ul>
           </div>
@@ -1069,7 +1077,7 @@
       <span>MIT License &copy; 2026 swarm-forge contributors</span>
       <div class="footer-links">
         <a href="https://github.com/Tarik-ys/swarm-forge" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a href="https://github.com/Tarik-ys/swarm-forge/releases/tag/v0.5.0" target="_blank" rel="noopener noreferrer">v0.5.0 Release</a>
+        <a href="https://github.com/Tarik-ys/swarm-forge/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">v0.6.0 Release</a>
         <a href="https://github.com/Tarik-ys/swarm-forge/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
       </div>
     </div>

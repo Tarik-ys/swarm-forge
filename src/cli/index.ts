@@ -8,10 +8,12 @@ import { registerAuditCommand } from "./commands/audit.js";
 import { registerDiffCommand } from "./commands/diff.js";
 import { registerDoctorCommand } from "./commands/doctor.js";
 import { registerExplainCommand } from "./commands/explain.js";
+import { registerGraphCommand } from "./commands/graph.js";
 import { registerHookCommand } from "./commands/hook.js";
 import { registerImportCommand } from "./commands/import.js";
 import { registerInitCommand } from "./commands/init.js";
 import { registerMcpCommand } from "./commands/mcp.js";
+import { registerMigrateCommand } from "./commands/migrate.js";
 import { registerOptimizeCommand } from "./commands/optimize.js";
 import { registerRemoveCommand } from "./commands/remove.js";
 import { registerReportCommand } from "./commands/report.js";
@@ -42,9 +44,9 @@ function readPackageVersion(): string {
       current = parent;
     }
   } catch {
-    return "0.5.0";
+    return "0.6.0";
   }
-  return "0.5.0";
+  return "0.6.0";
 }
 
 export function createProgram(): Command {
@@ -73,6 +75,8 @@ export function createProgram(): Command {
   registerHookCommand(program);
   registerMcpCommand(program);
   registerSwarmPlanCommand(program);
+  registerMigrateCommand(program);
+  registerGraphCommand(program);
 
   return program;
 }
